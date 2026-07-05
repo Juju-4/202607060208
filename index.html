@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>똑꼼이의 블로그 글쓰기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root{
+    --paper:#FAF7EF; --paper-2:#F1EBDD; --card:#FFFFFF;
+    --ink:#182338; --ink-soft:#4A566E; --ink-faint:#8A93A6;
+    --line:#E6DECB; --line-strong:#D8CEB6;
+    --stamp:#C0402B; --stamp-deep:#9A3220; --rail:#1F3A5F;
+    --info-bg:#E7EEF6; --info-fg:#274B77;
+    --review-bg:#E7F0E6; --review-fg:#2F6B3A;
+    --compare-bg:#EDE8F3; --compare-fg:#5B3E86;
+    --convert-bg:#FBE7DF; --convert-fg:#B23C22;
+    --sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',system-ui,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(24,35,56,.06),0 8px 24px rgba(24,35,56,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* HERO */
+  .hero{background:radial-gradient(1200px 400px at 80% -10%, rgba(31,58,95,.10), transparent 60%),linear-gradient(180deg,#fff,var(--paper));border-bottom:1px solid var(--line)}
+  .hero-inner{padding:34px 0 26px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--stamp);font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--stamp)}
+  h1.title{font-size:clamp(26px,4.4vw,42px);line-height:1.12;margin:0;font-weight:800;letter-spacing:-.02em}
+  h1.title .thin{font-weight:400;color:var(--ink-soft)}
+  .subtitle{margin:12px 0 0;color:var(--ink-soft);max-width:660px;font-size:15px}
+  .route{margin:22px 0 4px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:2px;overflow-x:auto}
+  .stop{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+  .stop .dot{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--rail);background:var(--paper-2);border:1px solid var(--line-strong);padding:5px 9px;border-radius:8px;white-space:nowrap}
+  .stop .arrow{color:var(--ink-faint);font-size:13px;padding:0 3px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;align-items:baseline;gap:7px}
+  .stat b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .stat span{font-size:12px;color:var(--ink-soft)}
+
+  /* TABS */
+  nav.tabs{position:sticky;top:0;z-index:40;background:rgba(250,247,239,.92);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+  .tabs-inner{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;max-width:1120px;margin:0 auto}
+  .tab{flex:0 0 auto;border:1px solid var(--line-strong);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+  .tab:hover{border-color:var(--rail);color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tab.special[aria-selected="true"]{background:var(--stamp);border-color:var(--stamp)}
+  .tab.add{border-style:dashed;color:var(--rail);border-color:var(--rail)}
+  .tab.add:hover{background:var(--rail);color:#fff}
+  .tab.sep{align-self:center;width:1px;padding:0;height:20px;background:var(--line-strong);border:0;border-radius:0;pointer-events:none}
+  .tab:focus-visible{outline:2px solid var(--rail);outline-offset:2px}
+  .tab .cx{margin-left:7px;opacity:.6}
+
+  main{padding:26px 0 60px}
+
+  .filterbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:24px;align-items:start;margin-top:22px}
+  .side{position:sticky;top:14px}
+  .tree{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px;font-family:var(--sans);max-height:calc(100vh - 34px);overflow:auto}
+  .tree .node{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;font-family:var(--sans);font-size:14px;color:var(--ink);padding:8px 9px;border-radius:9px;line-height:1.3}
+  .tree .node:hover{background:var(--paper-2)}
+  .tree .node[aria-selected="true"]{background:var(--stamp);color:#fff;font-weight:700}
+  .tree .node .chev{width:13px;flex:none;color:var(--ink-faint);font-size:10px;text-align:center}
+  .tree .node[aria-selected="true"] .chev{color:#fff}
+  .tree .l1{font-weight:700}
+  .tree .l2{padding-left:20px;font-weight:600}
+  .tree .l3{padding-left:30px;font-size:13.5px;font-weight:500}
+  .tree .l4{padding-left:42px;font-size:13.5px;font-weight:500}
+  .tree .l5{padding-left:54px;font-size:13px;font-weight:500}
+  .tree .cnt{margin-left:auto;font-size:11px;color:var(--ink-faint);font-weight:600}
+  .tree .node[aria-selected="true"] .cnt{color:rgba(255,255,255,.85)}
+  .tree .divider{height:1px;background:var(--line);margin:8px 6px}
+  .mtoggle{display:none}
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr;gap:0;margin-top:14px}
+    .side{position:static;display:none;margin-bottom:14px}
+    .side.open{display:block}
+    .tree{max-height:none}
+    .mtoggle{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:11px 15px;border:1px solid var(--line-strong);border-radius:11px;background:var(--card);font-family:var(--sans);font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}
+  }
+  .search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:9px 12px}
+  .search svg{flex:0 0 auto;color:var(--ink-faint)}
+  .search input{border:0;outline:0;background:transparent;font-family:var(--sans);font-size:14px;width:100%;color:var(--ink)}
+  .typefilters{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line-strong);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .13s}
+  .chip[data-on="true"]{color:#fff;background:var(--rail);border-color:var(--rail)}
+  .chip:focus-visible{outline:2px solid var(--rail);outline-offset:2px}
+  #regionActions:empty{display:none}
+  .btn-danger{border:1px solid var(--convert-fg);color:var(--convert-fg);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-danger:hover{background:var(--convert-bg)}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px;font-size:12.5px;color:var(--ink-soft)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  .sectionlabel{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 12px}
+  .count{color:var(--stamp);font-weight:700}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .kcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+  .kcard::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--rail);opacity:.85}
+  .kcard.t-정보형::before{background:var(--info-fg)}
+  .kcard.t-후기형::before{background:var(--review-fg)}
+  .kcard.t-비교형::before{background:var(--compare-fg)}
+  .kcard.t-구매전환형::before{background:var(--convert-fg)}
+  .kcard .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .b-정보형{background:var(--info-bg);color:var(--info-fg)}
+  .b-후기형{background:var(--review-bg);color:var(--review-fg)}
+  .b-비교형{background:var(--compare-bg);color:var(--compare-fg)}
+  .b-구매전환형{background:var(--convert-bg);color:var(--convert-fg)}
+  .region-tag{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.04em}
+  .kcard h3{margin:0;font-size:16px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  .kw{font-family:var(--mono);font-size:12.5px;color:var(--rail);background:var(--paper-2);border:1px dashed var(--line-strong);border-radius:8px;padding:6px 9px;display:inline-block;width:fit-content}
+  .kw::before{content:"검색어  ";color:var(--ink-faint);font-size:11px;letter-spacing:.05em}
+  .money{font-size:13px;color:var(--ink-soft);display:flex;gap:6px;align-items:baseline}
+  .money b{color:var(--ink);font-weight:600}
+  .kcard .foot{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+  .btn{font-family:var(--sans);font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;padding:9px 12px;border:1px solid var(--ink);background:var(--ink);color:#fff;transition:transform .1s,background .15s;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:#0f1930}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  .btn.ghost:hover{border-color:var(--rail);background:var(--paper-2)}
+  .btn.stamp{background:var(--stamp);border-color:var(--stamp)}
+  .btn.stamp:hover{background:var(--stamp-deep)}
+  .btn:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+  .btn:disabled{opacity:.5;cursor:default}
+
+  /* PROMPTS */
+  .lead{max-width:720px;color:var(--ink-soft);margin:0 0 20px;font-size:15px}
+  .lead b{color:var(--ink)}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .pcard summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:12px}
+  .pcard summary::-webkit-details-marker{display:none}
+  .pnum{font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;background:var(--rail);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto}
+  .pcard[data-kind="image"] .pnum{background:#7A5B2E}
+  .pcard[data-kind="cpa"] .pnum{background:var(--stamp)}
+  .pcard[data-kind="strategy"] .pnum{background:#2F6B3A}
+  .ptitle{font-weight:700;font-size:16px;flex:1}
+  .ptag{font-size:12px;color:var(--ink-faint);font-family:var(--mono)}
+  .pchev{color:var(--ink-faint);transition:transform .2s}
+  .pcard[open] .pchev{transform:rotate(90deg)}
+  .pbody{padding:0 18px 18px 58px}
+  .pdesc{color:var(--ink-soft);font-size:14px;margin:0 0 12px}
+  pre.code{background:#141c2e;color:#e8eaf0;border-radius:10px;padding:14px 16px;margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre-wrap;overflow-x:auto;border:1px solid #232c42}
+  .prompt-actions{margin-top:10px;display:flex;gap:8px}
+
+  /* MONEY */
+  .phase{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-bottom:1px dashed var(--line-strong)}
+  .phase:last-child{border-bottom:0}
+  .pdot{font-family:var(--mono);font-weight:800;font-size:15px;color:#fff;background:var(--ink);width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+  .phase:nth-child(1) .pdot{background:var(--info-fg)}
+  .phase:nth-child(2) .pdot{background:var(--review-fg)}
+  .phase:nth-child(3) .pdot{background:var(--compare-fg)}
+  .phase:nth-child(4) .pdot{background:var(--convert-fg)}
+  .phase h3{margin:0 0 4px;font-size:18px}
+  .phase .when{font-family:var(--mono);font-size:12px;color:var(--ink-faint);margin:0 0 8px}
+  .phase ul{margin:6px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14px}
+  .phase li{margin:3px 0}
+  .phase li b{color:var(--ink)}
+
+  .hidden{display:none !important}
+
+  /* MODAL WINDOW */
+  .overlay{position:fixed;inset:0;background:rgba(20,28,46,.45);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:90;padding:16px}
+  .win{background:var(--card);width:min(600px,94vw);max-height:86vh;border-radius:12px;box-shadow:0 24px 70px rgba(10,16,30,.4);border:1px solid var(--line-strong);display:flex;flex-direction:column;overflow:hidden}
+  .win-bar{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--paper-2);border-bottom:1px solid var(--line);cursor:move;user-select:none}
+  .win-lights{display:flex;gap:6px;flex:0 0 auto}
+  .win-lights i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .win-lights i:nth-child(1){background:#E4655A}.win-lights i:nth-child(2){background:#E6B94E}.win-lights i:nth-child(3){background:#5FB56B}
+  .win-title{flex:1;font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+  .win-close{border:0;background:transparent;font-size:18px;line-height:1;color:var(--ink-soft);cursor:pointer;padding:2px 6px;border-radius:6px}
+  .win-close:hover{background:var(--line);color:var(--ink)}
+  .win-body{overflow-y:auto;padding:22px 24px;flex:1}
+  .win-tabs{display:flex;gap:4px;padding:8px 14px 0;background:var(--paper-2);border-bottom:1px solid var(--line)}
+  .wtab{border:0;background:transparent;font-family:var(--sans);font-size:14px;font-weight:700;color:var(--ink-faint);padding:9px 14px;cursor:pointer;border-radius:9px 9px 0 0;border-bottom:2px solid transparent}
+  .wtab[aria-selected="true"]{color:var(--stamp);border-bottom-color:var(--stamp);background:var(--card)}
+  .wtab:hover{color:var(--ink)}
+  .paste-area{width:100%;min-height:200px;font-family:var(--mono);font-size:13px;line-height:1.55;border:1px solid var(--line-strong);border-radius:10px;padding:12px;background:var(--paper);color:var(--ink);resize:vertical}
+  .post-actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .need-ai{text-align:center;padding:26px 10px;color:var(--ink-soft)}
+  .need-ai .big{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .article mark.chk{background:#FFF1A8;border-bottom:2px solid #E6B94E;padding:0 2px;border-radius:3px}
+  .article mark.fill{background:#FDE0DA;color:var(--stamp);border-bottom:2px solid var(--stamp);padding:0 2px;border-radius:3px;font-weight:700}
+  .article mark.fill .src,.verify-box a{color:var(--stamp);font-size:11px;text-decoration:underline;white-space:nowrap}
+  .verify-box .vb-src{margin:4px 0 0;padding-left:18px}
+  .verify-box .vb-src li{margin:3px 0;font-size:12.5px;word-break:break-all}
+  .cap-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .capchip{border:1px solid var(--line-strong);background:var(--paper);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;font-family:var(--sans);color:var(--ink)}
+  .capchip:hover{background:var(--paper-2)}
+  .img-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+  .img-opts label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft);font-weight:600}
+  .img-opts select{padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;font-family:var(--sans);background:var(--paper);color:var(--ink)}
+  .img-wrap{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper-2)}
+  .genimg{display:block;width:100%;height:auto}
+  .subrow{display:flex;gap:8px}
+  .subrow input{flex:1}
+  .subchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .subchip{display:inline-flex;align-items:center;gap:6px;background:var(--paper-2);border:1px solid var(--line-strong);border-radius:999px;padding:4px 6px 4px 11px;font-size:12.5px;color:var(--ink)}
+  .subchip button{border:0;background:transparent;cursor:pointer;color:var(--ink-faint);font-size:14px;line-height:1;padding:0 2px}
+  .subchip button:hover{color:var(--convert-fg)}
+  .kcard[draggable="true"]{cursor:grab}
+  .kcard.dragging{opacity:.5}
+  .tree .node.drop-hot{outline:2px dashed var(--stamp);outline-offset:-2px;background:var(--paper-2)}
+  .card-move{position:absolute;top:12px;right:12px;border:1px solid var(--line-strong);background:var(--card);border-radius:8px;font-size:12px;padding:3px 8px;cursor:pointer;color:var(--ink-soft);font-family:var(--sans)}
+  .card-move:hover{background:var(--paper-2);color:var(--ink)}
+  .verify-box{margin:16px 0 4px;border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;background:var(--paper-2);font-size:13.5px;color:var(--ink)}
+  .verify-box.ok{background:var(--review-bg);border-color:#BcdBbf}
+  .verify-box .vb-title{font-weight:800;margin-bottom:8px;color:var(--stamp)}
+  .verify-box ol{margin:0;padding-left:20px}
+  .verify-box li{margin:6px 0;line-height:1.5}
+  .verify-box .vb-why{color:var(--ink-soft)}
+  .verify-box .vb-note{margin:10px 0 0;font-size:12.5px;color:var(--ink-faint)}
+  .win-foot{border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .win-foot .note{font-size:12px;color:var(--ink-faint);margin-left:auto}
+
+  /* article typography inside modal */
+  .article{font-size:15px;color:var(--ink);line-height:1.72}
+  .article h3{font-size:18px;margin:20px 0 8px;letter-spacing:-.01em;border-left:3px solid var(--stamp);padding-left:10px}
+  .article h4{font-size:15.5px;margin:16px 0 6px;color:var(--rail)}
+  .article p{margin:0 0 12px}
+  .article ul,.article ol{margin:0 0 12px;padding-left:20px}
+  .article li{margin:4px 0}
+  .article strong{font-weight:700}
+  .article table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13.5px}
+  .article th,.article td{border:1px solid var(--line-strong);padding:7px 9px;text-align:left}
+  .article th{background:var(--paper-2);font-weight:700}
+  .article .ph{font-family:var(--mono);font-size:12px;padding:1px 6px;border-radius:6px;border:1px dashed}
+  .article .ph.todo{color:var(--convert-fg);border-color:var(--convert-fg);background:var(--convert-bg)}
+  .article .ph.photo{color:var(--info-fg);border-color:var(--info-fg);background:var(--info-bg)}
+  .article h3:first-child,.article h4:first-child{margin-top:0}
+
+  /* loader */
+  .loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 0;color:var(--ink-soft)}
+  .spin{width:34px;height:34px;border:3px solid var(--line-strong);border-top-color:var(--stamp);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .loadmsg{font-size:14px;font-weight:600}
+  .errbox{padding:20px;color:var(--ink-soft);font-size:14px}
+  .errbox b{color:var(--convert-fg)}
+  .fallback .fb-lead{font-size:14px;color:var(--ink-soft);margin:0 0 12px;line-height:1.6}
+  .fallback .fb-reason{font-size:12.5px;color:var(--convert-fg);background:var(--convert-bg);border-radius:8px;padding:8px 10px;margin:0 0 12px}
+  .fallback .fb-hint{font-size:13px;color:var(--info-fg);background:var(--info-bg);border-radius:8px;padding:10px 12px;margin:0 0 12px;line-height:1.55}
+  .fb-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+
+  /* add form */
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:13px;font-weight:700;color:var(--ink)}
+  .field input,.field select{font-family:var(--sans);font-size:14px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:9px;background:var(--paper);color:var(--ink)}
+  .field .hint{font-size:12px;color:var(--ink-faint)}
+
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:120;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--ink-faint);font-size:13px}
+  footer b{color:var(--ink-soft)}
+
+  @media (max-width:560px){
+    .pbody{padding:0 16px 16px 16px}
+    .phase{grid-template-columns:36px 1fr;gap:12px}
+    .pdot{width:36px;height:36px;font-size:13px}
+    .win{width:100vw;max-height:92vh;border-radius:0}
+    .win-bar{cursor:default}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;scroll-behavior:auto}.spin{animation:sp 1s linear infinite}}
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="background:#C0402B;color:#fff;padding:16px 18px;font-family:sans-serif;line-height:1.6;font-size:15px">
+    ⚠️ <b>지금은 '파일 미리보기' 상태라 목록이 안 보여요.</b> 이 화면은 자바스크립트가 꺼져 있어요.
+    실제로 쓰려면 이 파일을 <b>웹에 올린 뒤(예: app.netlify.com/drop) 그 링크를 브라우저(사파리·크롬)로</b> 열어주세요. 파일은 정상이에요.
+  </div>
+</noscript>
+
+<div id="previewWarn" style="display:none;background:#FBE7DF;color:#B23C22;padding:14px 18px;font-size:14px;line-height:1.6;border-bottom:1px solid #E6DECB">
+  화면 아래에 주제 목록이 안 보이면, 지금 <b>파일 미리보기</b> 상태일 수 있어요. 웹에 올린 링크나 브라우저로 열면 정상으로 보여요.
+</div>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">똑꼼이의 블로그 글쓰기</p>
+    <h1 class="title">여행부터 쇼핑 제휴까지<br><span class="thin">주제를 고르면 AI가 케넨 방식으로 실제 글까지 써줘요</span></h1>
+    <p class="subtitle">유럽 17일 여행 주제가 기본으로 들어있고, <b>쿠팡파트너스·피클플러스 같은 쇼핑 제휴(CPA) 제품</b>이나 새 지역·주제도 <b>＋추가</b>에 이름만 넣으면 정보형·후기형·비교형·구매전환형으로 만들어져요. 각 카드의 <b>[완성 글 보기]</b>에서 본문을 작성하고, 안 되면 <b>[프롬프트]</b> 복사로 어떤 AI에든 붙여넣어 쓸 수 있어요.</p>
+
+    <div class="route" aria-label="여행 경로">
+      <div class="stop"><span class="dot">✈ ICN</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">런던</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">파리</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">그린델발트·융프라우</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">밀라노</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">베네치아</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">피사</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">피렌체</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">로마·바티칸</span></div>
+      <div class="stop"><span class="arrow">→</span><span class="dot">✈ ICN</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="totalCount">0</b><span>개 블로그 주제</span></div>
+      <div class="stat"><b id="regionCount">8</b><span>개 카테고리</span></div>
+      <div class="stat"><b>4</b><span>가지 글 유형</span></div>
+      <div class="stat"><b>AI</b><span>본문 자동 작성</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout wrap">
+  <aside class="side" id="sideNav" aria-label="카테고리"><nav class="tree" id="tree" role="tablist"></nav></aside>
+  <main class="content">
+  <button class="mtoggle" id="mtoggle" aria-expanded="false">☰ 카테고리</button>
+  <!-- EXPLORER -->
+  <section id="view-explorer">
+    <div class="filterbar">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="주제·검색어 찾기 (예: 예약, 맛집, 경비, 야경)" />
+      </label>
+      <div class="typefilters" id="typeFilters">
+        <button class="chip" data-type="정보형" data-on="false">정보형</button>
+        <button class="chip" data-type="후기형" data-on="false">후기형</button>
+        <button class="chip" data-type="비교형" data-on="false">비교형</button>
+        <button class="chip" data-type="구매전환형" data-on="false">구매전환형</button>
+      </div>
+      <span id="regionActions"></span>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--info-fg)"></i>정보형 · 검색 유입</span>
+      <span><i style="background:var(--review-fg)"></i>후기형 · 체험단/협찬</span>
+      <span><i style="background:var(--compare-fg)"></i>비교형 · 결정 도와주는 글</span>
+      <span><i style="background:var(--convert-fg)"></i>구매전환형 · 제휴(CPA)</span>
+    </div>
+
+    <p class="sectionlabel"><span class="count" id="shownCount">0</span>개 주제 · [완성 글 보기]로 본문 작성, [프롬프트 복사]로 직접 쓰기</p>
+    <div class="grid" id="cardGrid"></div>
+  </section>
+
+  <!-- PROMPTS -->
+  <section id="view-prompts" class="hidden">
+    <p class="sectionlabel">글쓰기 프롬프트 7종</p>
+    <p class="lead">완성 글은 이 방식(케넨 @kennenblog)대로 자동 작성돼요. 직접 쓰고 싶을 땐 아래 프롬프트를 복사해 GPT·Claude에 붙여넣고 <b>[ ] 부분만 내 경험으로 채우면</b> 돼요. 한 번에 끝내지 말고 <b>“말투는 ~했어요로 통일해줘”</b>처럼 계속 다듬는 게 핵심이에요.</p>
+    <div id="promptList"></div>
+  </section>
+
+  <!-- MONEY -->
+  <section id="view-money" class="hidden">
+    <p class="sectionlabel">수익화 4단계 로드맵</p>
+    <p class="lead">여행 블로그 수익은 보통 <b>애드포스트 → 체험단/서포터즈 → 원고료 → 제휴(CPA)</b> 순서로 자라요. 글이 1개인 완전 새 블로그라면 아래 순서대로 쌓으면 돼요.</p>
+    <div class="phase"><div class="pdot">1</div><div><h3>애드포스트 (클릭형 수익)</h3><p class="when">시작 조건: 검색형 글 15~30개 · 현실 기간 1~2개월</p><ul><li><b>정보형 글부터 발행</b> — 코스·경비·준비물·예약법.</li><li>제목 앞쪽에 <b>검색 키워드</b>, 본문 첫 3줄에 핵심 답.</li><li>주 3~4개 목표. 일상 사진만 있는 짧은 글은 조회수가 안 붙어요.</li></ul></div></div>
+    <div class="phase"><div class="pdot">2</div><div><h3>체험단 / 서포터즈 (협찬형)</h3><p class="when">시작 조건: 후기형 글 5~10개 + 사진 퀄리티 · 현실 기간 2~4개월</p><ul><li>맛집·카페·숙소 후기를 <b>같은 포맷</b>으로 정리(위치·가격·메뉴·장단점·추천대상).</li><li>레뷰·리뷰플레이스·리뷰노트 + 지역 관광 서포터즈 공고 확인.</li><li>국내 카페·숙소 체험단으로 <b>포맷 연습</b>부터 해도 좋아요.</li></ul></div></div>
+    <div class="phase"><div class="pdot">3</div><div><h3>원고료 (전문성 인정)</h3><p class="when">시작 조건: 검색 유입 붙은 대표 글 + 일관된 포맷 · 3~6개월</p><ul><li>“유럽 도시별 가이드”, “기차·패스 비교”처럼 <b>대표 글 3개</b>를 포트폴리오로.</li><li>프로필에 <b>연락 가능한 메일</b>을 넣어 제안을 받기.</li><li>“상위노출 확정” 표현은 피하고, 너무 낮은 단가는 거르기.</li></ul></div></div>
+    <div class="phase"><div class="pdot">4</div><div><h3>제휴 / CPA (판매연결형)</h3><p class="when">시작 조건: 구매전환형 글 누적 · 3~6개월 이후</p><ul><li><b>유심·이심, 철도패스, 입장권, 여행자보험, 해외결제 카드</b>에 링크 연결.</li><li>클릭만 유도 말고 <b>실제 선택 기준</b>을 주고, 제휴 문구는 꼭 표기.</li><li>이번 여행의 콜로세움·바티칸·융프라우 예약 경험이 그대로 CPA 소재예요.</li></ul></div></div>
+  </section>
+</main>
+</div>
+
+<footer class="wrap"><p>키워드·프롬프트·수익화·카테고리 추가 화면은 <b>AI 없이도, 어디에 올려도</b> 작동하는 정적 사이트예요. 완성글 자동 작성만 AI가 필요하고 <b>Gemini·GPT·Claude</b> 중 무엇이든 쓸 수 있어요. 본문은 <b>케넨(@kennenblog) 방식</b>을 따르고, 쇼핑 제휴(쿠팡파트너스·피클플러스 등) 글에는 제휴 링크 자리와 <b>수수료 고지 문구</b>가 들어가요.</p></footer>
+
+<div id="toast"></div>
+
+<!-- POST MODAL -->
+<div class="overlay hidden" id="postOverlay">
+  <div class="win" id="postWin" role="dialog" aria-modal="true" aria-label="완성 글">
+    <div class="win-bar" id="postBar">
+      <span class="win-lights"><i></i><i></i><i></i></span>
+      <span class="win-title" id="postWinTitle">완성 글</span>
+      <button class="win-close" data-close-post aria-label="닫기">✕</button>
+    </div>
+    <div class="win-tabs" id="postTabs">
+      <button class="wtab" data-tab="prompt">프롬프트</button>
+      <button class="wtab" data-tab="post">✨ 완성글</button>
+      <button class="wtab" data-tab="image">🖼 이미지</button>
+    </div>
+    <div class="win-body" id="postBody"></div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="overlay hidden" id="addOverlay">
+  <div class="win" style="width:min(460px,94vw)" role="dialog" aria-modal="true" aria-label="지역 추가">
+    <div class="win-bar" style="cursor:default">
+      <span class="win-lights"><i></i><i></i><i></i></span>
+      <span class="win-title">＋ 지역·주제 추가</span>
+      <button class="win-close" data-close-add aria-label="닫기">✕</button>
+    </div>
+    <div class="win-body">
+      <div class="field">
+        <label for="addName">지역 · 제품 · 주제 이름</label>
+        <input id="addName" type="text" placeholder="예: 오사카 / 차이슨 무선청소기 / 피클플러스" />
+        <span class="hint">여행지·액티비티는 물론, <b>쇼핑 제휴로 팔 제품명</b>을 넣어도 돼요. 입력한 이름으로 새 카테고리 탭이 생기고, 정보형·후기형·비교형·<b>구매전환형(제휴 CPA)</b> 주제가 채워져요.</span>
+      </div>
+      <div class="field">
+        <label for="subInput">세부 주제 <span style="font-weight:400;color:var(--ink-faint)">(선택 · 여러 개 가능)</span></label>
+        <div class="subrow"><input id="subInput" type="text" placeholder="예: 황리단길 (엔터로 추가)" /><button class="btn ghost" id="subAdd" type="button">추가</button></div>
+        <div class="subchips" id="subChips"></div>
+        <span class="hint">주요 이름(예: 경주) 안에서 <b>꼭 다루고 싶은 세부 주제</b>(예: 황리단길)를 넣으면, 네이버 <b>검색량을 고려해</b> 각 세부 주제에 적절한 개수만큼 배분돼요. 한 글에 하나만 넣거나 여러 개 묶는 건 AI가 판단해요.</span>
+      </div>
+      <div class="field">
+        <label for="addCount">만들 주제 개수</label>
+        <select id="addCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+      </div>
+      <button class="btn stamp" id="addGenBtn" style="width:100%;justify-content:center">✨ 주제 생성하기</button>
+      <div id="addStatus" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI SETTINGS MODAL -->
+<div class="overlay hidden" id="aiOverlay">
+  <div class="win" style="width:min(480px,94vw)" role="dialog" aria-modal="true" aria-label="AI 연결 설정">
+    <div class="win-bar" style="cursor:default">
+      <span class="win-lights"><i></i><i></i><i></i></span>
+      <span class="win-title">⚙ AI 연결 · 데이터 백업</span>
+      <button class="win-close" data-close-ai aria-label="닫기">✕</button>
+    </div>
+    <div class="win-body">
+      <p class="pdesc" style="margin-bottom:14px">완성 글을 자동으로 쓰는 데 사용할 AI예요. <b>Claude 앱 안에서 쓸 땐 그대로</b> 두면 되고, 이 사이트를 다른 곳에 올려 쓸 땐 본인 API 키를 넣으세요. 키는 <b>이 브라우저에만</b> 저장돼요. 키를 안 넣어도 각 글의 <b>프롬프트 복사</b>는 항상 돼요.</p>
+      <div class="field">
+        <label for="aiProvider">AI 제공자</label>
+        <select id="aiProvider">
+          <option value="gemini">Google Gemini · 내 키 (무료·추천)</option>
+          <option value="openai">OpenAI (ChatGPT) · 내 키</option>
+          <option value="anthropic">Anthropic (Claude API) · 내 키</option>
+          <option value="genspark">Genspark · 붙여넣기 방식(자동연결 없음)</option>
+          <option value="claude_builtin">Claude (앱 내장 · claude.ai 안에서만)</option>
+        </select>
+        <span class="hint" id="envHint" style="color:var(--convert-fg)"></span>
+      </div>
+      <div class="field" id="keyField">
+        <label for="aiKey">API 키</label>
+        <input id="aiKey" type="password" placeholder="키 붙여넣기" autocomplete="off" />
+        <span class="hint" id="keyHint"></span>
+      </div>
+      <div class="field">
+        <label for="aiModel">모델 (비워두면 기본값)</label>
+        <input id="aiModel" type="text" placeholder="" autocomplete="off" />
+      </div>
+      <button class="btn stamp" id="aiSaveBtn" style="width:100%;justify-content:center">저장</button>
+      <div id="aiStatus" style="margin-top:10px"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0 14px" />
+      <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:6px">✍️ 내 말투 학습</label>
+      <span class="hint" style="display:block;margin-bottom:8px">내 블로그 글 1~2개를 그대로 붙여넣으면, 완성글이 <b>이 말투·어미·이모지 느낌</b>으로 써져요. (내용은 베끼지 않고 말투만 따라 해요. 이 텍스트는 브라우저에만 저장돼요.)</span>
+      <textarea id="styleInput" class="paste-area" style="min-height:110px" placeholder="여기에 내 블로그 글을 붙여넣으세요 (말투 샘플)"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn stamp" id="styleSave">말투 저장</button>
+        <button class="btn ghost" id="styleClear">지우기</button>
+        <span class="hint" id="styleState" style="align-self:center"></span>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0 14px" />
+      <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:8px">💾 내 데이터 백업 (추가한 카테고리·생성한 글)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" id="exportBtn">⬇ 백업 내보내기</button>
+        <button class="btn ghost" id="importBtn">⬆ 백업 가져오기</button>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+      </div>
+      <span class="hint" style="margin-top:8px;display:block">파일 하나로 저장돼요. 기기·호스팅을 옮길 때 <b>가져오기</b>만 하면 그대로 복원돼요. (Claude 계정과 무관)</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =============== 기본 데이터 =============== */
+const BUILTIN_REGIONS = [
+  {key:'london',label:'런던'},{key:'paris',label:'파리'},{key:'swiss',label:'스위스'},
+  {key:'north',label:'밀라노·베네치아·피사'},{key:'florence',label:'피렌체'},
+  {key:'rome',label:'로마·바티칸'},{key:'theme',label:'테마·체험'}
+];
+const DATA = [
+  ["london","런던 3박4일 코스, 초보 동선 정리","런던 3박4일 코스","정보형","애드포스트 · 투어/패스 제휴",["위치·권역","1일차 동선","2일차 동선","3일차 동선","이동 팁"]],
+  ["london","히드로공항에서 런던 시내 들어가는 법 (지하철·기차·택시 비교)","히드로공항 시내 이동","비교형","심카드·철도 예약 제휴",["교통수단 비교","요금","소요시간","추천 상황"]],
+  ["london","런던 오이스터카드 vs 컨택리스, 뭐가 이득일까","런던 오이스터카드","비교형","교통패스 제휴",["차이점","요금 상한","충전·발급","추천 대상"]],
+  ["london","런던 무료 전망대 스카이가든 예약하는 법","스카이가든 예약","정보형","애드포스트",["위치","예약 방법","방문 시간대","팁"]],
+  ["london","런던아이 야경 시간대 & 예약 꿀팁","런던아이 예약","정보형","입장권 제휴",["위치","티켓 종류","야경 시간","예약 팁"]],
+  ["london","웨스트민스터 사원 입장권 온라인 예매 할인받는 법","웨스트민스터 사원 입장권","정보형","입장권 제휴",["위치","입장료","온라인 할인","소요시간"]],
+  ["london","세인트폴 대성당 전망대 올라가기 (예약·소요시간)","세인트폴 대성당","정보형","입장권 제휴",["위치","입장료","전망대","예약"]],
+  ["london","빅벤 인생사진 포인트, 웨스트민스터 브릿지 스팟","빅벤 사진 명소","후기형","애드포스트",["포토 스팟","촬영 시간","구도","팁"]],
+  ["london","런던 소호 피시앤칩스 맛집 후기 (홉슨스)","런던 피시앤칩스 맛집","후기형","맛집 체험단",["위치","메뉴","맛 후기","가격"]],
+  ["london","코벤트가든 볼거리 & 쇼핑, 재래시장 구경","코벤트가든","정보형","애드포스트",["위치","볼거리","쇼핑","먹거리"]],
+  ["london","노팅힐 산책 코스, 포토벨로 마켓까지","노팅힐 가볼만한곳","정보형","애드포스트",["위치","산책 동선","마켓","사진 스팟"]],
+  ["london","런던 미술관 무료 관람 총정리 (내셔널갤러리 등)","런던 무료 미술관","정보형","애드포스트",["무료 미술관","위치","관람 팁","추천 작품"]],
+  ["london","하이드파크 피크닉 즐기는 법 (서펜타인)","하이드파크","후기형","애드포스트",["위치","피크닉 존","먹거리","팁"]],
+  ["london","런던 3성급 호텔 후기 & 위치 고르는 법","런던 호텔 추천","후기형","숙소 예약 제휴",["위치","객실","조식","추천 대상"]],
+  ["london","런던 3박4일 여행 경비, 2인 기준 항목별","런던 여행 경비","정보형","항공·숙소 제휴",["항공","숙소","교통·식비","총예산"]],
+  ["london","런던↔파리 유로스타 싸게 예매하는 법","유로스타 예매","비교형","철도 예약 제휴",["예매처","요금","좌석 등급","팁"]],
+  ["london","6월 런던 날씨 & 옷차림 (여름 유럽 준비물)","런던 6월 날씨","정보형","여행용품 제휴",["날씨","옷차림","우천 대비","준비물"]],
+  ["paris","파리 3박4일 코스, 초보 동선 정리","파리 3박4일 코스","정보형","투어·패스 제휴",["권역","1일차","2일차","3일차"]],
+  ["paris","파리 뮤지엄패스 살까 말까, 본전 계산","파리 뮤지엄패스","비교형","패스 제휴",["가격","포함 명소","본전 기준","추천 대상"]],
+  ["paris","루브르 박물관 예약 & 모나리자 빨리 보는 법","루브르 예약","정보형","입장권 제휴",["예약","입구","동선","관람 팁"]],
+  ["paris","베르사유 궁전 당일치기 (정원+트리아농 티켓)","베르사유 궁전","정보형","입장권 제휴",["가는 법","티켓","동선","소요시간"]],
+  ["paris","에펠탑 야경 명소 & 샹드마르스 피크닉","에펠탑 야경","후기형","애드포스트",["포토 스팟","반짝임 시간","피크닉","주의사항"]],
+  ["paris","바토무슈 세느강 유람선 예약 후기","바토무슈 예약","후기형","액티비티 제휴",["위치","예약","운항 시간","후기"]],
+  ["paris","파리 디즈니랜드 하루 코스 & 티켓 싸게 사기","파리 디즈니랜드","구매전환형","티켓 제휴(CPA)",["가는 법","티켓","추천 어트랙션","동선"]],
+  ["paris","몽마르뜨 사크레쾨르 언덕 산책 코스","몽마르뜨","정보형","애드포스트",["가는 법","산책 동선","전망","주의"]],
+  ["paris","생트샤펠 스테인드글라스 예약 & 관람 팁","생트샤펠","정보형","입장권 제휴",["위치","예약","관람 시간","팁"]],
+  ["paris","파리 약국 쇼핑리스트 & 세금환급 방법","파리 약국 쇼핑","구매전환형","쇼핑 제휴(CPA)",["필수템","가격","세금환급","구매 팁"]],
+  ["paris","파리 노트르담 대성당, 지금 들어갈 수 있을까","노트르담 대성당","정보형","애드포스트",["현재 상황","외부 관람","주변","팁"]],
+  ["paris","몽파르나스 타워 전망대 vs 에펠탑 뷰 비교","몽파르나스 타워","비교형","입장권 제휴",["두 전망대","가격","뷰 차이","추천"]],
+  ["paris","파리 3성 아파트먼트 호텔 후기 (주방 유무)","파리 숙소 추천","후기형","숙소 제휴",["위치","시설","주방","추천 대상"]],
+  ["paris","파리 3박4일 경비, 2인 현실 예산","파리 여행 경비","정보형","항공·숙소 제휴",["숙소","교통","입장료·식비","총예산"]],
+  ["paris","파리 메트로 처음 타는 법 & 소매치기 주의","파리 지하철","정보형","심카드 제휴",["티켓","노선","소매치기","팁"]],
+  ["paris","유로스타 파리 북역 도착 후 숙소까지 이동","파리 북역 이동","정보형","교통 제휴",["북역","교통편","소요시간","주의"]],
+  ["swiss","파리에서 스위스 인터라켄 기차로 가는 법","파리 스위스 기차","정보형","철도패스 제휴",["노선","예매","소요시간","환승"]],
+  ["swiss","그린델발트 당일·1박 코스 정리","그린델발트 여행","정보형","숙소 제휴",["위치","동선","볼거리","팁"]],
+  ["swiss","융프라우 올라가는 법 & 티켓 종류 (톱 오브 유럽)","융프라우 티켓","비교형","티켓 제휴",["가는 법","티켓 종류","소요시간","추천"]],
+  ["swiss","그린델발트 피르스트 액티비티 총정리 (클리프워크 등)","피르스트 액티비티","정보형","액티비티 제휴",["가는 법","액티비티","가격","순서"]],
+  ["swiss","그린델발트 패러글라이딩 후기 & 예약 (비용·시간)","그린델발트 패러글라이딩","후기형","액티비티 CPA",["예약","비용","비행 시간","후기"]],
+  ["swiss","스위스 트래블패스 vs 융프라우 VIP패스 비교","스위스 트래블패스","비교형","패스 제휴",["패스 종류","가격","할인","추천 대상"]],
+  ["swiss","그린델발트 유스호스텔 후기 (시설·조식)","그린델발트 숙소","후기형","숙소 제휴",["위치","객실","조식","추천 대상"]],
+  ["swiss","스위스 물가 & 하루 식비 아끼는 법","스위스 물가","정보형","애드포스트",["물가","식비","절약 팁","마트"]],
+  ["swiss","6월 융프라우 날씨 & 옷차림 (여름에도 추움)","융프라우 날씨","정보형","방한용품 제휴",["기온","옷차림","준비물","주의"]],
+  ["swiss","그린델발트 인생샷 뷰포인트 모음","그린델발트 뷰포인트","후기형","애드포스트",["뷰포인트","촬영 시간","구도","이동"]],
+  ["swiss","스위스에서 밀라노 기차로 넘어가는 법","스위스 밀라노 기차","정보형","철도 제휴",["노선","예매","소요시간","팁"]],
+  ["north","밀라노 반나절 코스 (두오모 중심)","밀라노 반나절 코스","정보형","애드포스트",["위치","동선","볼거리","이동"]],
+  ["north","밀라노 두오모 옥상 올라가기 (예약·전망)","밀라노 두오모","정보형","입장권 제휴",["위치","티켓","옥상","팁"]],
+  ["north","베네치아 본섬 하루 코스 (리알토·산마르코)","베네치아 하루 코스","정보형","투어 제휴",["동선","리알토","탄식의 다리","팁"]],
+  ["north","베네치아 곤돌라 탈까 말까 (가격·대안)","베네치아 곤돌라","비교형","액티비티 제휴",["가격","시간","대안","추천"]],
+  ["north","무라노·부라노 섬 당일치기 (수상버스 타는 법)","부라노 섬","정보형","애드포스트",["가는 법","수상버스","볼거리","동선"]],
+  ["north","베네치아 젤라또 맛집 후기","베네치아 젤라또","후기형","맛집 체험단",["위치","메뉴","맛 후기","가격"]],
+  ["north","베네치아 메스트레 숙소 vs 본섬 숙소 비교","베네치아 숙소 위치","비교형","숙소 제휴",["위치 차이","가격","이동","추천"]],
+  ["north","베네치아 수상버스(바포레토) 1일권 정리","베네치아 바포레토","정보형","교통 제휴",["요금","1일권","노선","팁"]],
+  ["north","피사의 사탑 인생사진 포즈 & 무료 구경","피사의 사탑 사진","후기형","애드포스트",["위치","포즈","무료 구경","시간"]],
+  ["north","베네치아→피렌체 가는 길에 피사 들르기","피사 당일치기","정보형","철도 제휴",["동선","기차","소요시간","팁"]],
+  ["north","이탈리아 기차 예매 (트렌이탈리아 vs 이탈로)","이탈리아 기차 예매","비교형","철도 제휴",["두 회사","요금","예매","팁"]],
+  ["north","북부 이탈리아 호스텔 후기 (2성급 현실)","이탈리아 호스텔 후기","후기형","숙소 제휴",["위치","객실","시설","추천 대상"]],
+  ["florence","피렌체 1박2일 코스 (도보 동선)","피렌체 1박2일 코스","정보형","투어 제휴",["권역","1일차","2일차","이동"]],
+  ["florence","피렌체 두오모 쿠폴라 예약 (전망·휴무 확인)","피렌체 두오모 예약","정보형","입장권 제휴",["위치","예약","휴무일","전망"]],
+  ["florence","우피치 미술관 예약 & 관람 순서","우피치 미술관 예약","정보형","입장권 제휴",["예약","입장","관람 순서","소요시간"]],
+  ["florence","아카데미아 미술관 다비드상 보기 (예약 필수)","아카데미아 다비드","정보형","입장권 제휴",["위치","예약","관람","팁"]],
+  ["florence","미켈란젤로 광장 일몰 명소 (피렌체 야경)","미켈란젤로 광장","후기형","애드포스트",["가는 법","일몰 시간","포토 스팟","팁"]],
+  ["florence","피렌체 두오모 통합권 종류 비교","피렌체 두오모 통합권","비교형","티켓 제휴",["통합권 종류","가격","포함 시설","추천"]],
+  ["florence","피렌체 젤라또 & 티본스테이크 맛집","피렌체 맛집","후기형","맛집 체험단",["위치","메뉴","맛 후기","가격"]],
+  ["florence","피렌체 3성 호텔 후기 (외곽 vs 시내)","피렌체 숙소","비교형","숙소 제휴",["위치 차이","가격","이동","추천"]],
+  ["florence","피렌체→로마 기차로 이동 (소요시간·예매)","피렌체 로마 기차","정보형","철도 제휴",["노선","예매","소요시간","팁"]],
+  ["rome","로마 2박3일 코스 (핵심만 도는 동선)","로마 2박3일 코스","정보형","투어·패스 제휴",["권역","1일차","2일차","이동"]],
+  ["rome","콜로세움 통합권 예약 (포로로마노+팔라티노)","콜로세움 예약","정보형","입장권 CPA",["위치","통합권","예약","동선"]],
+  ["rome","로마패스 살까 말까, 본전 계산","로마패스","비교형","패스 제휴",["가격","포함","본전 기준","추천"]],
+  ["rome","바티칸 박물관 예약 & 최단 관람 코스","바티칸 박물관 예약","정보형","입장권 CPA",["예약","입장","최단 동선","팁"]],
+  ["rome","성 베드로 대성당 무료 입장 & 쿠폴라","성 베드로 대성당","정보형","애드포스트",["입장","쿠폴라","드레스코드","팁"]],
+  ["rome","트레비분수 동전 던지기 & 소매치기 주의","트레비분수","후기형","애드포스트",["위치","동전","혼잡 시간","주의"]],
+  ["rome","핀치오 언덕 로마 일몰·야경 명소","핀치오 언덕","후기형","애드포스트",["가는 법","일몰 시간","포토 스팟","팁"]],
+  ["rome","나보나 광장 & 비아데이코로나리 골목 산책","나보나 광장","정보형","애드포스트",["위치","볼거리","골목","카페"]],
+  ["rome","로마 근교 폼페이 당일 투어 후기","폼페이 투어","후기형","투어 CPA",["가는 법","투어","볼거리","후기"]],
+  ["rome","로마에서 아말피 해안 당일치기","아말피 해안","정보형","투어 제휴",["가는 법","동선","볼거리","팁"]],
+  ["rome","로마 젤라또 & 카르보나라 맛집","로마 맛집","후기형","맛집 체험단",["위치","메뉴","맛 후기","가격"]],
+  ["rome","로마 테르미니역 근처 숙소 후기","로마 숙소 추천","후기형","숙소 제휴",["위치","객실","치안","추천 대상"]],
+  ["rome","로마 피우미치노 공항 시내 이동 (레오나르도 익스프레스)","로마 공항 이동","정보형","교통 제휴",["교통편","요금","소요시간","팁"]],
+  ["rome","이탈리아 여행 소매치기 예방 총정리","이탈리아 소매치기","정보형","여행용품 제휴",["위험 지역","수법","예방","대처"]],
+  ["theme","유럽 17일 배낭여행 전체 경비 (5개국 현실 예산)","유럽 여행 경비","정보형","항공·숙소 제휴",["항공","숙소","교통","식비·입장료"]],
+  ["theme","유럽 기차여행 총정리 (유로스타·스위스·이탈리아)","유럽 기차여행","정보형","철도패스 CPA",["구간별 이동","예매","패스","팁"]],
+  ["theme","유럽 여행 유심 vs 이심 vs 로밍 비교","유럽 유심 이심","비교형","통신 CPA",["세 방식","요금","속도","추천 대상"]],
+  ["theme","에티하드항공 아부다비 경유 후기","에티하드항공 후기","후기형","항공 제휴",["경유","좌석","기내식","팁"]],
+  ["theme","유럽 여행 캐리어 vs 배낭, 뭐가 나을까","유럽 여행 짐","비교형","여행용품 제휴",["장단점","동선","무게","추천"]],
+  ["theme","6월 유럽 여행 옷차림 (런던·스위스·이탈리아 온도차)","유럽 6월 날씨","정보형","의류 제휴",["도시별 날씨","옷차림","레이어링","준비물"]],
+  ["theme","유럽 미술관·유적 예약 앱 정리 (필수 예약 리스트)","유럽 입장권 예약","정보형","티켓 CPA",["필수 예약","예약처","시점","팁"]],
+  ["theme","유럽 여행 환전 & 해외결제 카드 비교","유럽 여행 카드","비교형","카드 CPA",["환전","카드 종류","수수료","추천"]],
+  ["theme","유럽 여행자보험 필요할까 (실비 비교)","유럽 여행자보험","구매전환형","보험 CPA",["필요성","보장","가격","가입"]],
+  ["theme","유럽 여행 앱 총정리 (구글맵·시티매퍼·트리플)","유럽 여행 앱","정보형","애드포스트",["필수 앱","용도","오프라인","팁"]],
+  ["theme","유럽 젤라또·디저트 도장깨기 (도시별 맛집)","유럽 젤라또","후기형","맛집 제휴",["도시별","메뉴","가격","추천"]],
+  ["theme","유럽 여행 인생사진 스팟 모음 (도시별)","유럽 사진 명소","후기형","애드포스트",["도시별 스팟","시간대","구도","팁"]],
+  ["theme","초보 여행 블로거가 유럽 여행으로 수익화하는 법","여행 블로그 수익화","정보형","블로그 브랜딩·원고료",["글 유형","발행 계획","체험단","제휴"]],
+];
+
+/* =============== 프롬프트 7종 (직접 쓰기용) =============== */
+const PROMPTS = [
+  {kind:"search",tag:"검색 유입",title:"검색형 글쓰기 프롬프트 (기본)",desc:"위치·가격·동선·예약·후기를 담아 검색 유입을 노리는 글. [완성 글 보기]가 이 형식이에요.",body:`[검색이 되는 네이버 블로그 글을 쓸 거야.]\n\n제목:\n핵심 키워드:\n글 유형: (정보형 / 후기형 / 비교형 / 구매전환형)\n독자: 이 키워드로 검색해서 무엇을 알고 싶어 하는 사람인지\n\n소주제 (아래 단어를 소제목으로 짧게, 각 항목 2~3문단):\n1)\n2)\n3)\n4)\n5)\n\n작성 규칙:\n- 실제 다녀온 경험담 말투("~했어요","~였어요")로.\n- 위치·가격·소요시간·거리 등 구체적 숫자 포함. 모르면 [확인 필요].\n- 글 초반에 핵심 요약(위치/가격/소요시간/추천대상/예약여부).\n- 장점+아쉬운 점+주의사항, 마지막에 상황별 결론.\n- 안 준 정보는 지어내지 말고 [경험 추가]로 표시.\n\n참고 정보 (네이버 플레이스·구글맵·공식 홈페이지에서 긁어 붙여넣기):\n내 실제 경험:`},
+  {kind:"homefeed",tag:"클릭 유도",title:"홈피드형 글쓰기 프롬프트",desc:"검색어보다 제목의 자극도·반전·이슈성이 중요한 글.",body:`[홈피드형 블로그 글을 쓸 거야. 제목의 클릭률이 가장 중요해.]\n\n주제:\n강조 포인트:\n반전 포인트:\n제목에 꼭 들어갈 키워드:\n내용:\n\n작성 규칙:\n- 제목 후보를 5개 먼저 뽑아줘 (낚시성 과장·허위 금지).\n- 첫 3줄에서 궁금증을 끌어올리고, 본문에서 반전을 풀어줘.\n- 사진 위치는 [사진: 설명]으로 표시.`},
+  {kind:"cpa",tag:"CPA 전환",title:"판매전환(CPA) 글쓰기 프롬프트",desc:"예약·구매 전환까지 노리는 글. CTA·실사용 후기·혜택·문제 인식이 함께 들어가요.",body:`[CPA 블로그 글을 쓸 거야. 판매 전환이 잘 되도록 CTA 구조를 짜줘.]\n\n제목:\n소주제 (짧게, 각 항목 2~3문단):\n1)\n2)\n3)\n4)\n5)\n\n판매/예약 링크:\n내 실사용 후기 경험담:\n혜택(할인·환급 등):\n이 상품(서비스)의 장점:\n이걸 안 쓰면 생기는 문제점:\n\n작성 규칙:\n- 실제 경험담 말투로, 과장 없이 신뢰감 있게.\n- 문제 인식 → 해결책 → 실사용 후기 → 혜택 → CTA 순서.\n- 광고/제휴 문구를 반드시 표기.`},
+  {kind:"image",tag:"이미지 제작",title:"여행 기록사진 이미지 생성 프롬프트",desc:"광고컷이 아니라 스마트폰 기록사진 느낌으로. [ ]만 바꿔 넣으면 돼요.",body:`[장소]에서 [상황] 중 [피사체]를, 일반 여행자가 아이폰 기본 카메라로 직접 찍은 실제 여행 기록사진처럼 만들어줘.\n[시간대/날씨]의 자연광과 [구도]를 반영하고, 과보정 없는 [색감], 자연스러운 스마트폰 HDR, 현실적인 질감.\n[현장 디테일]이 자연스럽게 보이고, 생활감 있는 프레이밍과 즉흥적인 분위기.\n광고컷·화보컷·3D 렌더·과한 보정·비현실적 조명·완벽한 구도·AI 일러스트 느낌 금지.`},
+  {kind:"train",tag:"추가학습",title:"네이버 블로그 기본 규칙 학습시키기",desc:"대화 맨 앞에 한 번 넣어두면 매번 같은 기준으로 써줘요.",body:`앞으로 "네이버 블로그 글","포스팅 작성"을 요청하면 아래 기준을 기본값으로 반영해서 써줘.\n\n1. 독자 상황 먼저 설정 (뚜벅이/아이 동반/첫 방문/예산 절약)\n2. 구체적 동선·가격·소요시간·거리·이동 방법 포함\n3. 실제 과정이 느껴지게 (당일/1박2일 동선)\n4. 장단점·아쉬운 점·실패/성공 사례 함께\n5. 가능한 수치(가격·시간·대기·운영시간) 넣기\n6. 공식/전문가 인용은 출처 없으면 [확인 필요]\n7. 직접 체험한 사람처럼, 경험 없으면 [경험 추가]\n8. 상황별 추천 (커플/가족/뚜벅이/시간부족)\n9. 글쓴이 조건 드러내기\n10. 비교 관점 (작년 vs 올해, A vs B)\n11. 마지막에 상황별 결론\n12. 표·리스트·짧은 소제목으로 구조화\n13. 핵심 요약(위치·가격·소요시간·추천대상·주의·예약여부)\n\n문체: "~했어요/였어요/하시면 좋아요". 광고 문구·AI 티 금지.\n주의: 안 준 경험·가격·정보는 지어내지 말 것.`},
+  {kind:"train",tag:"추가학습",title:"내 블로그 말투 학습시키기",desc:"원하는 말투 글을 읽혀 내 톤으로 쓰게 만들어요.",body:`지금부터 내가 붙여넣는 글들이 내 블로그 말투 샘플이야.\n이 글들의 어투·문장 길이·자주 쓰는 표현을 학습해서, 앞으로 모든 글을 이 말투로 써줘.\n\n특히: 문장 끝맺음(예: ~했어요), 이모지 정도, 문단 길이/소제목 스타일.\n"말투 고쳐줘"라고 하면 글 전체를 그 말투로 다시 통일해줘.\n\n--- 말투 샘플 붙여넣기 ---`},
+  {kind:"strategy",tag:"벤치마크 분석",title:"벤치마크 블로그 분석 & 수익화 로드맵",desc:"잘 나가는 블로그를 분석하고, 새 블로그(글 1개)를 키울 실행안을 받아요.",body:`아래 블로그의 글들을 분석하고, 따라만 하면 되도록 수익화 방법을 단계별로 알려줘.\n\n벤치마크 블로그 주소: [URL 붙여넣기]\n\n분석: 1) 주제·키워드 패턴 2) 잘 나가는 글 제목 구조 3) 글 구성(소제목·사진·후기·CTA) 4) 수익 방식\n\n내 상황: 완전 새 블로그, 현재 글 1개\n- 첫 달 발행할 글 15개 제목(검색 키워드 포함)\n- 주차별 발행 계획\n- 애드포스트 → 체험단 → 원고료 → 제휴 순서로 할 일\n- 오늘 당장 할 일 체크리스트\n\n* 네이버는 크롤링이 안 되니, 필요한 글은 내가 본문을 복사해 붙여넣을게.`},
+];
+
+/* =============== 상태 & 저장소 =============== */
+const REGION_LABEL = {};
+BUILTIN_REGIONS.forEach(r=>REGION_LABEL[r.key]=r.label);
+const builtinTopics = DATA.map((it,i)=>({id:'b'+i,region:it[0],title:it[1],keyword:it[2],type:it[3],money:it[4],subs:it[5]}));
+let customRegions = [];
+let customTopics = [];
+/* 저장소: claude.ai에선 window.storage, 외부 호스팅이면 localStorage, 둘 다 없으면 메모리 */
+const store=(function(){
+  if(typeof window!=='undefined' && window.storage && window.storage.get){
+    return {kind:'claude',
+      get:async k=>{try{const r=await window.storage.get(k,false);return r?r.value:null;}catch(e){return null;}},
+      set:async(k,v)=>{try{await window.storage.set(k,v,false);}catch(e){}},
+      del:async k=>{try{await window.storage.delete(k,false);}catch(e){}}};
+  }
+  try{const t='__ls_test__';window.localStorage.setItem(t,'1');window.localStorage.removeItem(t);
+    return {kind:'local',
+      get:async k=>{try{return window.localStorage.getItem(k);}catch(e){return null;}},
+      set:async(k,v)=>{try{window.localStorage.setItem(k,v);}catch(e){}},
+      del:async k=>{try{window.localStorage.removeItem(k);}catch(e){}}};
+  }catch(e){}
+  const m={};return {kind:'mem',get:async k=>(k in m?m[k]:null),set:async(k,v)=>{m[k]=v;},del:async k=>{delete m[k];}};
+})();
+async function sget(k){return store.get(k);}
+async function sset(k,v){return store.set(k,v);}
+async function sdel(k){return store.del(k);}
+const postCache={};
+
+/* AI 설정 */
+const DEFAULT_MODEL={claude_builtin:'claude-sonnet-5',anthropic:'claude-sonnet-5',openai:'gpt-4o-mini',gemini:'gemini-flash-latest'};
+let aiConfig={provider:'claude_builtin',key:'',model:''};
+function aiModel(){return (aiConfig.model&&aiConfig.model.trim())||DEFAULT_MODEL[aiConfig.provider]||'claude-sonnet-5';}
+function aiReady(){return aiConfig.provider==='claude_builtin' || !!(aiConfig.key&&aiConfig.key.trim());}
+
+let state = {view:'explorer',sel:{type:'all'},q:'',types:new Set(),open:new Set(['places','products','c:유럽','k:유럽|영국','k:유럽|프랑스','k:유럽|스위스','k:유럽|이탈리아','k:유럽|여행 공통'])};
+const GROUP_BUILTIN={
+  london:{kind:'place',continent:'유럽',country:'영국',city:'런던'},
+  paris:{kind:'place',continent:'유럽',country:'프랑스',city:'파리'},
+  swiss:{kind:'place',continent:'유럽',country:'스위스',city:'스위스'},
+  north:{kind:'place',continent:'유럽',country:'이탈리아',city:'밀라노·베네치아·피사'},
+  florence:{kind:'place',continent:'유럽',country:'이탈리아',city:'피렌체'},
+  rome:{kind:'place',continent:'유럽',country:'이탈리아',city:'로마·바티칸'},
+  theme:{kind:'place',continent:'유럽',country:'여행 공통',city:'테마·체험'}
+};
+function groupOf(key){
+  if(GROUP_BUILTIN[key]) return GROUP_BUILTIN[key];
+  const r=customRegions.find(x=>x.key===key);
+  if(r&&r.group&&r.group.kind) return r.group;
+  return {kind:'etc'};
+}
+let moves={};
+let styleProfile='';
+function regionOf(t){ return moves[t.id]||t.region; }
+function labelOf(key){ const r=allRegions().find(x=>x.key===key); return r?r.label:(REGION_LABEL[key]||key); }
+function cityOf(key){ const g=groupOf(key); return g.city || labelOf(key); }
+async function moveTopic(id,targetKey){
+  if(!id||!targetKey) return;
+  const t=topicById(id); if(!t) return;
+  if(targetKey===t.region) delete moves[id]; else moves[id]=targetKey;
+  await sset('trip_topic_moves',JSON.stringify(moves));
+  refreshCounts();renderTree();renderCards();
+  toast('“'+labelOf(targetKey)+'”(으)로 옮겼어요');
+}
+function selMatches(r){
+  const s=state.sel;
+  if(s.type==='all') return true;
+  if(s.type==='region') return r===s.key;
+  const g=groupOf(r);
+  if(s.type==='places') return g.kind==='place';
+  if(s.type==='products') return g.kind==='product';
+  if(s.type==='etc') return g.kind!=='place'&&g.kind!=='product';
+  if(s.type==='continent') return g.kind==='place'&&g.continent===s.continent;
+  if(s.type==='country') return g.kind==='place'&&g.country===s.country&&(!s.continent||g.continent===s.continent);
+  if(s.type==='city') return g.kind==='place'&&g.country===s.country&&cityOf(r)===s.city;
+  if(s.type==='productcat') return g.kind==='product'&&g.category===s.category;
+  return true;
+}
+function sameSel(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function allRegions(){ return BUILTIN_REGIONS.concat(customRegions); }
+function allTopics(){ return builtinTopics.concat(customTopics); }
+function topicById(id){ return allTopics().find(t=>t.id===id); }
+
+/* =============== 유틸 =============== */
+function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(msg){const t=document.getElementById('toast');t.textContent='✔ '+msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1600);}
+async function copyText(text){try{await navigator.clipboard.writeText(text);}catch(_){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);}}
+async function copyRich(html,plain){
+  try{
+    if(navigator.clipboard && window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html],{type:'text/html'}),
+        'text/plain': new Blob([plain],{type:'text/plain'})
+      })]);
+      return true;
+    }
+  }catch(e){}
+  // execCommand 폴백: 선택 영역을 만들어 서식째 복사
+  try{
+    const d=document.createElement('div'); d.setAttribute('contenteditable','true');
+    d.style.cssText='position:fixed;left:-9999px;top:0;white-space:pre-wrap';
+    d.innerHTML=html; document.body.appendChild(d);
+    const r=document.createRange(); r.selectNodeContents(d);
+    const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    const ok=document.execCommand('copy'); sel.removeAllRanges(); document.body.removeChild(d);
+    if(ok) return true;
+  }catch(e){}
+  try{ await navigator.clipboard.writeText(plain); return true; }catch(e){}
+  return false;
+}
+/* 완성글을 네이버 붙여넣기용 HTML/텍스트로 */
+function mdToPlain(md){
+  const out=[];
+  (md||'').split('\n').forEach(line=>{
+    let l=line.replace(/\r$/,'');
+    if(/\|/.test(l) && /^\s*\|?\s*:?-{2,}/.test(l)) return;      // 표 구분선 제거
+    if(/^\s*\|.*\|\s*$/.test(l)){                                 // 표 행 → " · " 연결
+      const cells=l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim().replace(/\*\*(.+?)\*\*/g,'$1'));
+      out.push(cells.join(' · ')); return;
+    }
+    l=l.replace(/^\s*#{1,6}\s*/,'');       // 제목 기호
+    l=l.replace(/^\s*[-*]\s+/,'• ');       // 불릿
+    l=l.replace(/\*\*(.+?)\*\*/g,'$1');    // 굵게
+    if(/^\s*-{3,}\s*$/.test(l)) return;    // 가로줄
+    out.push(l);
+  });
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function articleForCopy(text){
+  const wrap=document.createElement('div');
+  wrap.innerHTML=mdToHtml(text);
+  wrap.querySelectorAll('span.ph,mark').forEach(el=>{el.replaceWith(document.createTextNode(el.textContent));});
+  return {html:wrap.innerHTML, plain:mdToPlain(text)};
+}
+
+/* =============== 마크다운 렌더 =============== */
+function inlineMD(s){
+  s=esc(s);
+  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/\[(사진:[^\]]*)\]/g,'<span class="ph photo">[$1]</span>');
+  s=s.replace(/\[([^\]]*(?:확인\s*필요|경험\s*추가|링크|제휴|파트너스)[^\]]*)\]/g,'<span class="ph todo">[$1]</span>');
+  return s;
+}
+function renderTable(rows){
+  const clean=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+  const header=clean(rows[0]); const body=rows.slice(2).map(clean);
+  let h='<table><thead><tr>'+header.map(c=>'<th>'+inlineMD(c)+'</th>').join('')+'</tr></thead><tbody>';
+  h+=body.map(r=>'<tr>'+r.map(c=>'<td>'+inlineMD(c)+'</td>').join('')+'</tr>').join('');
+  return h+'</tbody></table>';
+}
+function mdToHtml(src){
+  const lines=(src||'').replace(/\r/g,'').split('\n'); let html=''; let i=0;
+  while(i<lines.length){
+    let line=lines[i];
+    if(/^\s*$/.test(line)){i++;continue;}
+    if(/\|/.test(line) && i+1<lines.length && /^[\s|:\-]+$/.test(lines[i+1]) && /-/.test(lines[i+1])){
+      const tbl=[]; while(i<lines.length && /\|/.test(lines[i])){tbl.push(lines[i]);i++;} html+=renderTable(tbl); continue;
+    }
+    let m;
+    if(m=line.match(/^\s*#{2,3}\s+(.*)/)){html+='<h3>'+inlineMD(m[1])+'</h3>';i++;continue;}
+    if(m=line.match(/^\s*#\s+(.*)/)){html+='<h3>'+inlineMD(m[1])+'</h3>';i++;continue;}
+    if(m=line.match(/^\s*\*\*(.+?)\*\*\s*$/)){html+='<h4>'+inlineMD(m[1])+'</h4>';i++;continue;}
+    if(/^\s*[-*•]\s+/.test(line)){html+='<ul>';while(i<lines.length&&/^\s*[-*•]\s+/.test(lines[i])){html+='<li>'+inlineMD(lines[i].replace(/^\s*[-*•]\s+/,''))+'</li>';i++;}html+='</ul>';continue;}
+    if(/^\s*\d+[.)]\s+/.test(line)){html+='<ol>';while(i<lines.length&&/^\s*\d+[.)]\s+/.test(lines[i])){html+='<li>'+inlineMD(lines[i].replace(/^\s*\d+[.)]\s+/,''))+'</li>';i++;}html+='</ol>';continue;}
+    let para=[line];i++;
+    while(i<lines.length && !/^\s*$/.test(lines[i]) && !/^\s*(#{1,3}\s|[-*•]\s|\d+[.)]\s)/.test(lines[i]) && !/\|/.test(lines[i])){para.push(lines[i]);i++;}
+    html+='<p>'+para.map(inlineMD).join('<br>')+'</p>';
+  }
+  return html;
+}
+
+/* =============== 케넨 방식 본문 생성 프롬프트 =============== */
+const TYPE_RULE = {
+  "정보형":"이 글은 정보형이야. 검색자가 '어떻게 가고, 얼마고, 얼마나 걸리는지'를 빠르게 얻도록 동선·예약·비용 정보를 정확하게 정리해줘. 표를 적절히 활용해.",
+  "후기형":"이 글은 후기형이야. 실제 경험담 비중을 크게 하고, '~했었던' 과거시제로 구체적 사례·느낀 점·기대와 달랐던 점을 생생하게 써줘. 사진이 들어가면 좋은 자리를 넉넉히 [사진: …]로 표시해.",
+  "비교형":"이 글은 비교형이야. 선택지들을 표로 비교(항목: 가격/소요시간/편의/추천대상)하고, 상황별로 무엇을 고르면 좋은지 결론을 명확히 내줘.",
+  "구매전환형":"이 글은 구매전환형(제휴 CPA)이야. '문제 인식 → 해결책 → 실사용 후기 → 혜택/최저가 → CTA' 순서로 써. 여행이면 예약 링크, 쇼핑 제품이면 쿠팡파트너스·피클플러스 같은 제휴 링크로 전환을 노려. 본문 중간과 끝에 '👉 최저가/구매하러 가기 [제휴 링크]' 형태 CTA를 2군데 배치하고, 제품이면 가격대·핵심 스펙·장단점·대안 비교도 넣어. '이걸 안 쓰면 생기는 불편'도 언급해. 과장·허위 금지. 쇼핑 제휴 글이면 맨 아래에 반드시 '이 포스팅은 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.' 고지 문구를 넣어."
+};
+function buildPostPrompt(t){
+  const subLines=(t.subs&&t.subs.length?t.subs:["정보","후기","팁"]).map((s,i)=>`${i+1}) ${s}`).join("\n");
+  const isTrip = ['london','paris','swiss','north','florence','rome','theme'].includes(t.region);
+  const bg = isTrip
+    ? "여행 배경: 글쓴이는 2024년 6월 친구들과 유럽 17일(런던·파리·스위스·이탈리아)을 다녀왔고, 이 주제도 그때 실제로 경험했어."
+    : `주제 배경: "${REGION_LABEL[t.region]||t.region}"에 대해 글쓴이가 직접 경험/사용해 본 것을 바탕으로 쓴 글이야. (여행지면 방문 경험, 제품이면 실사용 경험)`;
+  const styleBlock = (styleProfile&&styleProfile.trim())
+    ? `\n[말투 샘플 — 아주 중요] 아래는 글쓴이가 쓴 실제 글이야. 이 사람의 말투·문장 끝맺음(어미)·이모지 사용·리듬·호흡을 그대로 흉내 내서 써. 단, 내용·문장을 베끼지 말고 "말투만" 따라 해.\n"""\n${styleProfile.trim().slice(0,3500)}\n"""\n`
+    : '';
+  return `너는 네이버 블로그 글을 대신 써주는 전문 작가야. 아래 조건으로, 검색한 독자가 읽고 바로 결정할 수 있는 '경험 기반' 글을 완성해줘. 설명·머리말 없이 본문만 바로 시작해.
+${styleBlock}
+[사실 정확성 — 가장 중요]
+- 이 주제(장소·숙소·제품 등)의 공식 홈페이지나 공식 예약/판매 페이지를 먼저 확인하고, 없으면 신뢰할 수 있는 최신 자료를 교차 확인해서 "실제로 존재하는 사실"만 써.
+- 객실 종류·부대시설·서비스·가격·운영시간·주소·메뉴 같은 구체 정보를 절대 지어내지 마. 존재가 확인되지 않은 시설/객실/서비스(예: 스파룸·온돌룸 등)는 아예 언급하지 마.
+- 확인되지 않은 구체 값은 추측하지 말고 [확인 필요](가격은 [가격 확인 필요], 시간은 [운영시간 확인 필요])로 남겨. 모르면 창작하지 말고 "확인 필요"로 두는 게 나아.
+- 경험담 말투는 유지하되, 사실이 아닌 디테일을 지어내지 마.
+
+[글의 순서 — 독자가 궁금한 순서 = 실제 동선대로]
+- 독자가 실제로 겪는 순서, "입장부터 퇴실까지" 흐름으로 배치해. 예) 워터파크/시설이면: 주차 → 가격·예약 → 준비물 → 입장 → 놀거리 → 먹거리 → 퇴장 → 근처 정보. 맛집이면: 위치·주차 → 웨이팅·예약 → 메뉴·가격 → 맛 후기 → 팁 순. 제품이면: 고르는 기준 → 사용법 → 실사용 후기 → 장단점 → 구매 팁 순.
+- 위의 소제목들을 이 "동선/궁금한 순서"에 맞게 자연스럽게 재배열해도 돼.
+- 글 맨 끝에는 "## 근처 먹거리·가볼 곳"(또는 연관 정보) 소제목을 넣고, 내 다른 글로 연결하는 [내 블로그 글 링크] 자리표시자를 1~2개 넣어줘(사용자가 자기 다른 포스팅 링크를 넣음).
+- 전체 분위기는 밝고 친근하고 경쾌하게. 너무 딱딱하거나 광고 같지 않게.
+
+제목: ${t.title}
+핵심 키워드: ${t.keyword}
+${bg}
+
+${TYPE_RULE[t.type]||TYPE_RULE["정보형"]}
+
+[소제목 구성] 아래 소제목을 이 순서대로 짧은 단어형(##)으로 쓰고, 각 소제목 아래 2~3문단:
+${subLines}
+
+[네이버 블로그 작성 기준 — 반드시 반영]
+- 독자 상황을 먼저 설정: 이 글이 누구(예: 시간 부족한 직장인, 아이 동반 가족, 뚜벅이, 첫 방문자, 예산 아끼는 사람)에게 필요한지 도입에서 명확히.
+- 맨 앞에 "## 핵심 요약"으로 위치 / 예상 비용 / 소요시간 / 추천 대상 / 비추천 대상 / 주의사항 / 예약 여부를 짧게 정리.
+- 구체적인 수치를 최대한: 거리(도보 ○분), 이동 비용(택시 약 ○원), 가격·입장료, 소요시간, 대기시간, 운영시간, 주차비 등. 확인 안 된 값은 지어내지 말고 [가격 확인 필요] [운영시간 확인 필요] [확인 필요]로.
+- 단순 정보 나열이 아니라 "실제 과정"이 느껴지게: 이동 동선·방문 순서·예약 과정·이용 흐름(당일 코스/1박2일 동선 등).
+- 후기·경험은 "~했었어요" 과거 시제로 구체적 사례·느낀 점·과거와의 비교를 담아 생생하게. 실제 경험 정보가 없으면 [경험 추가] [방문 당시 느낀 점 추가]로 표시(허위 체험담 단정 금지).
+- 글쓴이의 조건이 드러나게: 차 없이 이동/아이 동행/예산 절약/짧은 일정 등.
+- 신뢰도를 위해 공식 안내·현장 직원·가이드 등 공신력 있는 정보를 자연스럽게 인용하되, 출처가 없으면 지어내지 말고 [공식 안내 확인 필요]로 표시.
+- 장점만 쓰지 말고 아쉬웠던 점·실패/성공 사례·주의사항을 함께.
+- 가능하면 비교 관점(작년 vs 올해, A코스 vs B코스, 여러 곳 비교 후 선택 이유)을 넣기.
+- 가격·요금·비교 정보는 반드시 "표(마크다운 표 |)"로 정리해서 한눈에 보이게.
+- 사진 자리는 [사진: 무엇을 찍은 사진인지]로 표시(사진은 사용자가 직접 넣음).
+- 맨 끝에 "## 이런 분께 추천 / 이런 분은 비추천"으로 상황별 최종 결론(아이 동반/커플/뚜벅이/시간 부족자 등)을 제시해 독자가 바로 판단하게.
+- 소제목은 짧은 단어형(##)으로만(문장형 금지), 강조는 **. 말투는 "~했어요 / ~였어요 / ~하시면 좋아요"로 통일하고, 광고 문구·AI 티 나는 문장·과장 표현은 금지.
+- 전체 1000~1500자 내외로 핵심을 밀도 있게.`;
+}
+function buildTopicsPrompt(name,n,subs){
+  const subLine=(subs&&subs.length)
+    ? `\n세부 주제(꼭 반영): ${subs.join(', ')}\n- 전체 ${n}개 중, 위 세부 주제 각각을 네이버 검색 수요·경쟁도를 네가 판단해서 적절한 개수(보통 2~3개씩)로 배분해줘. 검색량이 많을수록 더 많이.\n- 세부 주제는 한 글에 하나만 담아도 되고, 연관되면 여러 개를 한 글에 묶어도 돼(네가 판단). 나머지 개수는 주요 이름 전반의 수익형 주제로 채워.`
+    : '';
+  return `"${name}"이(가) 무엇인지(여행지·지역·숙소·맛집·액티비티 같은 "장소", 또는 쇼핑에서 파는 "제품·브랜드·서비스") 먼저 파악하고, 그 분류와 함께 네이버 블로그 주제 ${n}개를 만들어줘. 네이버 검색에 잘 걸리고 수익화(애드포스트·체험단·쇼핑 제휴 CPA)에 유리하게, 정보형/후기형/비교형/구매전환형을 골고루 섞어.${subLine}
+- 제품이면 구매전환형을 넉넉히 넣고 money에 "쿠팡파트너스" 등 어떤 제휴로 수익화할지 적어.
+분류(category) 규칙:
+- 장소면 kind="place", continent(대륙: 유럽/아시아/아메리카/오세아니아/아프리카 중 하나), country(국가, 한국이면 "대한민국"), city(도시/시·군, 예: 경주. 도시 구분이 애매하면 이름 그대로)를 채워.
+- 제품이면 kind="product", productCategory(생활/뷰티/패션/식품/디지털/기타 중 하나)를 채워.
+아래 JSON "객체"만 출력(설명·코드펜스 금지):
+{"category":{"kind":"place","continent":"","country":"","city":"","productCategory":""},"topics":[{"title":"검색 키워드가 앞에 오는 제목","keyword":"핵심 검색어","type":"정보형","money":"수익화 포인트","subs":["소제목1","소제목2","소제목3","소제목4"]}]}
+규칙: type은 정보형/후기형/비교형/구매전환형 중 하나. subs는 2~5개 짧은 단어형.`;
+}
+function parseAddResult(raw){
+  let s=(raw||'').trim().replace(/```json/gi,'').replace(/```/g,'').trim();
+  const a=s.indexOf('{'), b=s.lastIndexOf('}');
+  const arrA=s.indexOf('['), arrB=s.lastIndexOf(']');
+  let o={};
+  try{
+    if(a>=0&&b>a) o=JSON.parse(s.slice(a,b+1));
+  }catch(e){ o={}; }
+  let topics=Array.isArray(o.topics)?o.topics:null;
+  if(!topics){ // fallback: maybe a bare array
+    try{ if(arrA>=0&&arrB>arrA) topics=JSON.parse(s.slice(arrA,arrB+1)); }catch(e){}
+  }
+  if(!Array.isArray(topics)) throw new Error("형식 오류");
+  const cat=o.category||{};
+  let group;
+  if(cat.kind==='product') group={kind:'product',category:(cat.productCategory||'기타')};
+  else if(cat.kind==='place') group={kind:'place',continent:(cat.continent||'기타'),country:(cat.country||'기타'),city:(cat.city||'')};
+  else group={kind:'etc'};
+  return {group,topics};
+}
+
+/* =============== Claude 호출 =============== */
+async function callAI(prompt){
+  const p=aiConfig.provider, m=aiModel();
+  if(p==='openai') return callOpenAI(prompt,aiConfig.key,m);
+  if(p==='gemini') return callGemini(prompt,aiConfig.key,m);
+  if(p==='anthropic') return callAnthropic(prompt,aiConfig.key,m);
+  if(p==='genspark') throw new Error('젠스파크는 자동 연결을 지원하지 않아요. 제미나이/GPT를 연결하거나, 완성글 탭에서 붙여넣기로 사용하세요');
+  return callAnthropic(prompt,null,m); // claude_builtin (claude.ai 앱 내장)
+}
+async function errMsg(res){let d='';try{const j=await res.json();d=j&&j.error&&j.error.message?j.error.message:'';}catch(e){}return 'HTTP '+res.status+(d?' · '+d:'');}
+async function callAnthropic(prompt,key,model){
+  const headers={'content-type':'application/json'};
+  if(key){headers['x-api-key']=key;headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';}
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({model,max_tokens:key?1500:1000,messages:[{role:'user',content:prompt}]})});
+  if(!res.ok) throw new Error(await errMsg(res));
+  const data=await res.json();
+  const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+  if(!text) throw new Error('빈 응답'); return text;
+}
+async function callOpenAI(prompt,key,model){
+  if(!key) throw new Error('API 키가 필요해요');
+  const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,max_tokens:1500,messages:[{role:'user',content:prompt}]})});
+  if(!res.ok) throw new Error(await errMsg(res));
+  const data=await res.json();
+  const text=((((data.choices||[])[0]||{}).message||{}).content||'').trim();
+  if(!text) throw new Error('빈 응답'); return text;
+}
+async function callGemini(prompt,key,model){
+  if(!key) throw new Error('API 키가 필요해요');
+  const tryModel=async(mm)=>{
+    const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mm)+':generateContent?key='+encodeURIComponent(key);
+    const res=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    if(!res.ok) throw new Error(await errMsg(res));
+    const data=await res.json();
+    const parts=(((data.candidates||[])[0]||{}).content||{}).parts||[];
+    const text=parts.map(x=>x.text||'').join('').trim();
+    if(!text) throw new Error('빈 응답'); return text;
+  };
+  const fallbacks=[model,'gemini-2.5-flash','gemini-flash-latest'].filter((v,i,a)=>v&&a.indexOf(v)===i);
+  let lastErr;
+  for(const mm of fallbacks){ try{ return await tryModel(mm); }catch(e){ lastErr=e; if(!/HTTP 404|not found|not supported|is not/i.test(e.message||'')) throw e; } }
+  throw lastErr||new Error('생성 실패');
+}
+async function callGeminiGrounded(prompt,key,model){
+  if(!key) throw new Error('API 키가 필요해요');
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+  const res=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],tools:[{google_search:{}}]})});
+  if(!res.ok) throw new Error(await errMsg(res));
+  const data=await res.json();
+  const cand=(data.candidates||[])[0]||{};
+  const text=(((cand.content||{}).parts)||[]).map(x=>x.text||'').join('').trim();
+  const chunks=((cand.groundingMetadata||{}).groundingChunks)||[];
+  const sources=chunks.map(c=>c.web).filter(Boolean).map(w=>({uri:w.uri,title:w.title||w.uri}));
+  if(!text) throw new Error('빈 응답');
+  return {text,sources};
+}
+/* 생성/검수 공통: Gemini면 실시간 검색(그라운딩), 그 외엔 일반 호출 */
+async function callAIGrounded(prompt){
+  if(aiConfig.provider==='gemini'){
+    try{
+      return await callGeminiGrounded(prompt,aiConfig.key,aiModel());
+    }catch(e){
+      // 구글 검색 연동이 막힌 키/모델이면 일반 생성으로 폴백 (글은 정상 작성)
+      const text=await callGemini(prompt,aiConfig.key,aiModel());
+      return {text,sources:[],noSearch:true};
+    }
+  }
+  return {text:await callAI(prompt), sources:[], noSearch:true};
+}
+function parseTopicsJSON(text){
+  let s=text.trim().replace(/```json/gi,'').replace(/```/g,'').trim();
+  const a=s.indexOf('['), b=s.lastIndexOf(']');
+  if(a>=0&&b>a) s=s.slice(a,b+1);
+  const arr=JSON.parse(s);
+  if(!Array.isArray(arr)) throw new Error("형식 오류");
+  return arr;
+}
+const verifyCache={};
+const postSrc={};
+function buildVerifyPrompt(t,article){
+  return `아래 블로그 글의 사실관계를 검수해줘. 웹 검색(공식 홈페이지·공식 예약/판매 페이지 우선)을 사용해서 "가장 최신의 정확한 값"을 확인해줘.
+대상: 입장료·요금·가격, 운영시간, 거리·소요시간, 날짜·연도, 구체 수치, 그리고 "[가격 확인 필요]/[운영시간 확인 필요]/[확인 필요]" 같은 빈칸.
+규칙:
+- 검색으로 확실히 확인되는 것만 fills에 넣어. 각 fill: (1) find = 글에 그대로 있는 짧은 문구(교체 대상, 예: "[가격 확인 필요]" 또는 "입장료는 25유로"), (2) value = 최신 정확한 값("2026년 기준" 같은 시점 포함), (3) source = 실제 확인한 페이지 URL(가능하면 공식), (4) note = 짧은 메모.
+- 사람마다 말이 다르거나 확실치 않으면 값을 지어내지 말고 checks에 넣어(quote=글 문구, why=이유).
+- 존재하지 않는 시설/사실을 글이 언급하면 checks에 넣고 why에 "확인 안 됨"이라고 적어.
+- 반드시 JSON만 출력(설명·코드펜스 금지):
+{"fills":[{"find":"...","value":"...","source":"https://...","note":"..."}],"checks":[{"quote":"...","why":"..."}]}
+
+[제목] ${t.title}
+[글]
+${article}`;
+}
+function parseFill(raw){
+  let s=(raw||'').trim().replace(/```json/gi,'').replace(/```/g,'').trim();
+  const a=s.indexOf('{'), b=s.lastIndexOf('}');
+  if(a>=0&&b>a) s=s.slice(a,b+1);
+  let o; try{o=JSON.parse(s);}catch(e){o={};}
+  return {
+    fills:Array.isArray(o.fills)?o.fills.filter(x=>x&&x.find&&x.value):[],
+    checks:Array.isArray(o.checks)?o.checks.filter(x=>x&&x.quote):[]
+  };
+}
+const VALID_TYPES=["정보형","후기형","비교형","구매전환형"];
+function normType(x){ x=(x||'').trim(); return VALID_TYPES.includes(x)?x:"정보형"; }
+
+/* =============== 렌더링 =============== */
+const grid=document.getElementById('cardGrid');
+function refreshCounts(){
+  document.getElementById('totalCount').textContent=allTopics().length;
+  document.getElementById('regionCount').textContent=allRegions().length+1;
+}
+const CONTINENT_ORDER=['유럽','아시아','아메리카','오세아니아','아프리카','기타'];
+const PRODCAT_ORDER=['생활','뷰티','패션','식품','디지털','기타'];
+function renderTabs(){ renderTree(); }
+function renderTree(){
+  const tree=document.getElementById('tree'); if(!tree) return;
+  const S=state.sel, open=state.open;
+  const regs=allRegions();
+  const cntOf=k=>allTopics().filter(t=>regionOf(t)===k).length;
+  const sel=b=>b?'true':'false';
+  const places=regs.filter(r=>groupOf(r.key).kind==='place');
+  const products=regs.filter(r=>groupOf(r.key).kind==='product');
+  const etc=regs.filter(r=>{const k=groupOf(r.key).kind;return k!=='place'&&k!=='product';});
+  let h='';
+  h+=`<button class="node l1" data-sel="all" aria-selected="${sel(S.type==='all')}"><span class="chev"></span>전체 주제<span class="cnt">${allTopics().length}</span></button>`;
+  if(places.length){
+    const op=open.has('places');
+    h+=`<button class="node l1" data-node="places" data-sel="places" aria-selected="${sel(S.type==='places')}"><span class="chev">${op?'▾':'▸'}</span>🧳 여행·지역<span class="cnt">${places.length}</span></button>`;
+    if(op){
+      const byC={}; places.forEach(r=>{const g=groupOf(r.key);(byC[g.continent]=byC[g.continent]||[]).push(r);});
+      Object.keys(byC).sort((a,b)=>{const ia=CONTINENT_ORDER.indexOf(a),ib=CONTINENT_ORDER.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib);}).forEach(cont=>{
+        const cid='c:'+cont, oc=open.has(cid);
+        h+=`<button class="node l2" data-node="${esc(cid)}" data-sel="continent" data-continent="${esc(cont)}" aria-selected="${sel(S.type==='continent'&&S.continent===cont)}"><span class="chev">${oc?'▾':'▸'}</span>${esc(cont)}</button>`;
+        if(oc){
+          const byK={}; byC[cont].forEach(r=>{const g=groupOf(r.key);(byK[g.country]=byK[g.country]||[]).push(r);});
+          Object.keys(byK).forEach(country=>{
+            const kid='k:'+cont+'|'+country, ok=open.has(kid);
+            const kcnt=byK[country].reduce((s,r)=>s+cntOf(r.key),0);
+            h+=`<button class="node l3" data-node="${esc(kid)}" data-sel="country" data-continent="${esc(cont)}" data-country="${esc(country)}" aria-selected="${sel(S.type==='country'&&S.country===country&&S.continent===cont)}"><span class="chev">${ok?'▾':'▸'}</span>${esc(country)}<span class="cnt">${kcnt}</span></button>`;
+            if(ok){
+              const byCity={}; byK[country].forEach(r=>{const c=cityOf(r.key);(byCity[c]=byCity[c]||[]).push(r);});
+              Object.keys(byCity).forEach(city=>{
+                const arr=byCity[city];
+                if(arr.length===1 && arr[0].label===city){
+                  const r=arr[0];
+                  h+=`<button class="node l4" data-sel="region" data-region="${esc(r.key)}" aria-selected="${sel(S.type==='region'&&S.key===r.key)}"><span class="chev"></span>${esc(r.label)}<span class="cnt">${cntOf(r.key)}</span></button>`;
+                } else {
+                  const ctid='ct:'+cont+'|'+country+'|'+city, oct=open.has(ctid);
+                  const ccnt=arr.reduce((s,r)=>s+cntOf(r.key),0);
+                  h+=`<button class="node l4" data-node="${esc(ctid)}" data-sel="city" data-continent="${esc(cont)}" data-country="${esc(country)}" data-city="${esc(city)}" aria-selected="${sel(S.type==='city'&&S.city===city&&S.country===country)}"><span class="chev">${oct?'▾':'▸'}</span>${esc(city)}<span class="cnt">${ccnt}</span></button>`;
+                  if(oct) arr.forEach(r=>{
+                    h+=`<button class="node l5" data-sel="region" data-region="${esc(r.key)}" aria-selected="${sel(S.type==='region'&&S.key===r.key)}"><span class="chev"></span>${esc(r.label)}<span class="cnt">${cntOf(r.key)}</span></button>`;
+                  });
+                }
+              });
+            }
+          });
+        }
+      });
+    }
+  }
+  if(products.length){
+    const op=open.has('products');
+    h+=`<button class="node l1" data-node="products" data-sel="products" aria-selected="${sel(S.type==='products')}"><span class="chev">${op?'▾':'▸'}</span>🛍️ 쇼핑·제품<span class="cnt">${products.length}</span></button>`;
+    if(op){
+      const byCat={}; products.forEach(r=>{const g=groupOf(r.key);(byCat[g.category]=byCat[g.category]||[]).push(r);});
+      Object.keys(byCat).sort((a,b)=>{const ia=PRODCAT_ORDER.indexOf(a),ib=PRODCAT_ORDER.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib);}).forEach(cat=>{
+        const cid='cat:'+cat, oc=open.has(cid);
+        h+=`<button class="node l2" data-node="${esc(cid)}" data-sel="productcat" data-category="${esc(cat)}" aria-selected="${sel(S.type==='productcat'&&S.category===cat)}"><span class="chev">${oc?'▾':'▸'}</span>${esc(cat)}<span class="cnt">${byCat[cat].length}</span></button>`;
+        if(oc) byCat[cat].forEach(r=>{
+          h+=`<button class="node l3" data-sel="region" data-region="${esc(r.key)}" aria-selected="${sel(S.type==='region'&&S.key===r.key)}"><span class="chev"></span>${esc(r.label)}<span class="cnt">${cntOf(r.key)}</span></button>`;
+        });
+      });
+    }
+  }
+  if(etc.length){
+    const op=open.has('etc');
+    h+=`<button class="node l1" data-node="etc" data-sel="etc" aria-selected="${sel(S.type==='etc')}"><span class="chev">${op?'▾':'▸'}</span>기타<span class="cnt">${etc.length}</span></button>`;
+    if(op) etc.forEach(r=>{
+      h+=`<button class="node l3" data-sel="region" data-region="${esc(r.key)}" aria-selected="${sel(S.type==='region'&&S.key===r.key)}"><span class="chev"></span>${esc(r.label)}<span class="cnt">${cntOf(r.key)}</span></button>`;
+    });
+  }
+  h+='<div class="divider"></div>';
+  h+=`<button class="node l1" data-view="prompts" aria-selected="${sel(state.view==='prompts')}"><span class="chev"></span>✍️ 프롬프트</button>`;
+  h+=`<button class="node l1" data-view="money" aria-selected="${sel(state.view==='money')}"><span class="chev"></span>💰 수익화</button>`;
+  h+='<div class="divider"></div>';
+  h+=`<button class="node l1" data-action="add"><span class="chev"></span>＋ 지역·주제 추가</button>`;
+  h+=`<button class="node l1" data-action="settings"><span class="chev"></span>⚙ AI 연결</button>`;
+  tree.innerHTML=h;
+  updateAIButtonLabel();
+}
+function renderRegionActions(){
+  const el=document.getElementById('regionActions');
+  const r=(state.sel.type==='region')?customRegions.find(x=>x.key===state.sel.key):null;
+  el.innerHTML = r ? `<button class="btn-danger" data-del-region="${r.key}">🗑 "${esc(r.label)}" 카테고리 삭제</button>` : '';
+}
+function renderCards(){
+  const q=state.q.trim().toLowerCase();
+  const list=allTopics().filter(t=>{
+    if(!selMatches(regionOf(t))) return false;
+    if(state.types.size&&!state.types.has(t.type)) return false;
+    if(q){const hay=(t.title+' '+t.keyword+' '+t.type+' '+labelOf(regionOf(t))).toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  });
+  document.getElementById('shownCount').textContent=list.length;
+  grid.innerHTML=list.map(t=>`
+    <article class="kcard t-${t.type}" draggable="true" data-topic="${t.id}">
+      <button class="card-move" data-move="${t.id}" title="다른 카테고리로 이동">📁 이동</button>
+      <div class="head"><span class="badge b-${t.type}">${t.type}</span><span class="region-tag">${esc(labelOf(regionOf(t)))}</span></div>
+      <h3>${esc(t.title)}</h3>
+      <span class="kw">${esc(t.keyword)}</span>
+      <p class="money">💰 <b>${esc(t.money||'—')}</b></p>
+      <div class="foot">
+        <button class="btn stamp" data-post="${t.id}">📝 완성 글 보기</button>
+        <button class="btn ghost" data-copy-topic="${t.id}">📋 프롬프트</button>
+      </div>
+    </article>`).join('');
+  if(!list.length) grid.innerHTML=`<p style="color:var(--ink-faint);grid-column:1/-1;padding:30px 0;text-align:center">조건에 맞는 주제가 없어요. 검색어나 필터를 바꿔보세요.</p>`;
+  renderRegionActions();
+}
+function renderPrompts(){
+  document.getElementById('promptList').innerHTML=PROMPTS.map((p,i)=>`
+    <details class="pcard" data-kind="${p.kind}" ${i===0?'open':''}>
+      <summary><span class="pnum">${i+1}</span><span class="ptitle">${esc(p.title)}</span><span class="ptag">${esc(p.tag)}</span><span class="pchev">▸</span></summary>
+      <div class="pbody"><p class="pdesc">${esc(p.desc)}</p><pre class="code">${esc(p.body)}</pre>
+      <div class="prompt-actions"><button class="btn" data-copy-prompt="${i}">📋 프롬프트 복사</button></div></div>
+    </details>`).join('');
+}
+
+const views={explorer:document.getElementById('view-explorer'),prompts:document.getElementById('view-prompts'),money:document.getElementById('view-money')};
+function setView(v){state.view=v;Object.entries(views).forEach(([k,n])=>n.classList.toggle('hidden',k!==v));}
+function selectRegion(key){state.view='explorer';state.sel=(key==='all')?{type:'all'}:{type:'region',key};setView('explorer');renderTree();renderCards();window.scrollTo({top:0,behavior:'smooth'});}
+function closeDrawer(){const s=document.getElementById('sideNav');if(s)s.classList.remove('open');const b=document.getElementById('mtoggle');if(b)b.setAttribute('aria-expanded','false');}
+
+/* =============== 완성 글 모달 =============== */
+const postOverlay=document.getElementById('postOverlay');
+const postBody=document.getElementById('postBody');
+const postWinTitle=document.getElementById('postWinTitle');
+const postTabsEl=document.getElementById('postTabs');
+let currentPost={id:null,topic:null,text:''};
+let postTab='prompt';let pendingPostId=null;
+const isInClaude=()=>store.kind==='claude';
+function canAuto(){if(aiConfig.provider==='genspark')return false;if(aiConfig.provider==='claude_builtin')return isInClaude();return !!(aiConfig.key&&aiConfig.key.trim());}
+const loadMsgs=["케넨 프롬프트대로 구성 잡는 중…","소제목별 내용 작성 중…","경험담 말투로 다듬는 중…","핵심 요약과 결론 정리 중…"];
+
+function openPostModal(){postOverlay.classList.remove('hidden');document.addEventListener('keydown',escClose);}
+function closePostModal(){postOverlay.classList.add('hidden');document.removeEventListener('keydown',escClose);stopLoading();}
+function escClose(e){if(e.key==='Escape'){closePostModal();closeAddModal();closeAIModal();}}
+function stopLoading(){if(postBody._t){clearInterval(postBody._t);postBody._t=null;}}
+
+async function cachedPost(id){
+  if(postCache[id]) return postCache[id];
+  const v=await sget('post:'+id); if(v) postCache[id]=v; return v;
+}
+async function openPost(id){
+  const t=topicById(id); if(!t) return;
+  currentPost={id,topic:t,text:''};
+  postWinTitle.textContent=t.title;
+  openPostModal();
+  const c=await cachedPost(id);
+  if(c){currentPost.text=c;setTab('post');}
+  else if(aiConfig.provider==='genspark'){setTab('post');}
+  else if(canAuto()){setTab('post');}
+  else {setTab('prompt');}
+}
+function setTab(tab){
+  postTab=tab;
+  postTabsEl.querySelectorAll('.wtab').forEach(b=>b.setAttribute('aria-selected',(b.dataset.tab===tab)?'true':'false'));
+  renderTab();
+}
+function renderTab(){stopLoading();if(postTab==='prompt')renderPromptTab();else if(postTab==='image')renderImageTab();else renderPostTab();}
+function imgCaptions(){
+  const t=currentPost.text||''; const out=[]; const re=/\[사진:\s*([^\]]+)\]/g; let m;
+  while((m=re.exec(t))) out.push(m[1].trim());
+  return out.slice(0,8);
+}
+function renderImageTab(){
+  const caps=imgCaptions();
+  const base=(caps[0]||currentPost.topic.title||'').replace(/"/g,'');
+  postBody.innerHTML=`
+    <p class="fb-lead">글에 어울리는 이미지를 <b>무료(키 불필요)</b>로 만들어요. 실제 특정 장소·객실·제품은 실물과 다를 수 있으니 <b>표지·분위기 컷</b>으로 쓰고, 진짜 후기 사진은 직접 촬영본을 권장해요.</p>
+    ${caps.length?`<div class="cap-chips">${caps.map(c=>`<button class="capchip" data-cap="${esc(c)}">📷 ${esc(c)}</button>`).join('')}</div>`:''}
+    <textarea class="paste-area" id="imgDesc" style="min-height:64px" placeholder="만들 이미지 설명 (영어로 쓰면 더 정확해요)">${esc(base)}</textarea>
+    <div class="img-opts">
+      <label>스타일<select id="imgStyle"><option value="photo">사실 사진</option><option value="illust">일러스트</option><option value="flat">플랫/미니멀</option></select></label>
+      <label>비율<select id="imgRatio"><option value="16:9">가로 16:9</option><option value="1:1">정사각 1:1</option><option value="3:4">세로 3:4</option></select></label>
+      <button class="btn stamp" id="imgGen">🎨 이미지 생성</button>
+    </div>
+    <div id="imgResult"></div>`;
+  postBody.querySelectorAll('.capchip').forEach(b=>b.onclick=()=>{document.getElementById('imgDesc').value=b.dataset.cap;});
+  document.getElementById('imgGen').onclick=genImage;
+}
+async function genImage(){
+  const descRaw=(document.getElementById('imgDesc').value||'').trim();
+  if(!descRaw){toast('이미지 설명을 입력해주세요');return;}
+  const style=document.getElementById('imgStyle').value;
+  const ratio=document.getElementById('imgRatio').value;
+  const dim = ratio==='1:1'?[1024,1024]: ratio==='3:4'?[864,1152]:[1200,675];
+  const box=document.getElementById('imgResult');
+  const btn=document.getElementById('imgGen'); if(btn)btn.disabled=true;
+  box.innerHTML=`<div class="loader"><div class="spin"></div><div class="loadmsg">이미지 준비 중…</div></div>`;
+  let subject=descRaw;
+  if(style==='photo' && canAuto() && aiConfig.provider!=='genspark'){
+    try{
+      const r=await callAI(`다음을 "일반 여행자가 스마트폰으로 찍은 실제 기록사진" 느낌의 간결한 영어 이미지 프롬프트로 바꿔줘(광고컷·3D·일러스트 아님, 진짜 사진). 실제 장소·제품 이름은 그대로 두고, 한 줄로 프롬프트만 출력(따옴표·설명 없이):\n${descRaw}`);
+      const line=(r||'').split('\n').map(s=>s.trim()).filter(Boolean)[0];
+      if(line) subject=line.replace(/^["']+|["']+$/g,'');
+    }catch(_){}
+  }
+  const styleTag = style==='photo'
+    ? ', a real photo taken by an ordinary traveler on an iPhone, candid travel snapshot, natural daylight, smartphone HDR, realistic texture, slightly imperfect casual framing, no heavy retouching, ultra realistic, lifelike, not an advertisement, not a studio shot, not an illustration, not a painting, not cartoon, not 3d render, no text, no watermark'
+    : style==='illust' ? ', clean flat illustration, soft warm colors, no text'
+    : ', minimal flat design, simple shapes, no text';
+  const seed=Math.floor(Math.random()*1e6);
+  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(subject+styleTag)+`?width=${dim[0]}&height=${dim[1]}&nologo=true&seed=${seed}&model=flux`;
+  box.innerHTML=`<div class="loader"><div class="spin"></div><div class="loadmsg">이미지 만드는 중… (10~30초, 무료 서버라 느릴 수 있어요)</div></div>`;
+  const im=new Image();
+  im.onload=()=>{
+    if(btn)btn.disabled=false;
+    box.innerHTML=`<div class="img-wrap"><img src="${url}" alt="생성된 이미지" class="genimg"></div>
+      <div class="post-actions">
+        <a class="btn" href="${url}" target="_blank" rel="noopener">⬇ 이미지 저장(새 탭 열기)</a>
+        <button class="btn ghost" id="imgAgain">↻ 다시 생성</button>
+      </div>
+      <p class="vb-note">${style==='photo'?'실사 스타일로 만들었어요. ':''}저장이 안 되면 이미지를 <b>길게 누르거나 우클릭 → 이미지 저장</b>. [다시 생성]하면 다른 컷이 나와요.</p>`;
+    const a=document.getElementById('imgAgain'); if(a)a.onclick=genImage;
+  };
+  im.onerror=()=>{
+    if(btn)btn.disabled=false;
+    box.innerHTML=`<p class="vb-note" style="color:var(--convert-fg)">이미지 생성에 실패했어요(무료 서버가 붐빌 수 있어요). 잠시 뒤 다시 시도하거나 설명을 더 구체적으로/영어로 적어보세요.</p><div class="post-actions"><button class="btn ghost" id="imgAgain">↻ 다시 시도</button></div>`;
+    const a=document.getElementById('imgAgain'); if(a)a.onclick=genImage;
+  };
+  im.src=url;
+}
+function renderPromptTab(){
+  const t=currentPost.topic;
+  postBody.innerHTML=`
+    <p class="fb-lead">이 프롬프트를 복사해 원하는 AI에 붙여넣어도 되고, 아래 <b>AI 연결</b> 후 <b>✨ 완성글</b> 탭에서 자동으로 볼 수도 있어요. 사진은 <b>[사진: …]</b> 자리에 직접 넣으세요.</p>
+    <pre class="code">${esc(buildPostPrompt(t))}</pre>
+    <div class="fb-actions">
+      <button class="btn" id="pv-copy">📋 프롬프트 복사</button>
+      <button class="btn ghost" id="pv-connect">⚙ AI 연결해서 자동생성</button>
+    </div>`;
+  document.getElementById('pv-copy').onclick=()=>copyText(buildPostPrompt(t)).then(()=>toast('프롬프트를 복사했어요'));
+  document.getElementById('pv-connect').onclick=()=>{pendingPostId=currentPost.id;openAIModal();};
+}
+function renderChecked(text,v){
+  let out=text;
+  (v.fills||[]).forEach((f,i)=>{ if(f.find && out.indexOf(f.find)>=0) out=out.replace(f.find,'⟦F'+i+'⟧'); });
+  (v.checks||[]).forEach((c)=>{ const q=(c.quote||'').trim(); if(q && out.indexOf(q)>=0) out=out.replace(q,'⟦C⟧'+q+'⟦/C⟧'); });
+  let html=mdToHtml(out);
+  (v.fills||[]).forEach((f,i)=>{
+    const val=esc(f.value||'');
+    const src=f.source?` <a class="src" href="${esc(f.source)}" target="_blank" rel="noopener">🔗출처</a>`:'';
+    html=html.replace('⟦F'+i+'⟧',`<mark class="fill">${val}${src}</mark>`);
+  });
+  return html.replace(/⟦C⟧/g,'<mark class="chk">').replace(/⟦\/C⟧/g,'</mark>');
+}
+function renderVerifyBox(v){
+  const parts=[];
+  if(v.fills&&v.fills.length){
+    parts.push(`<div class="vb-title" style="color:var(--stamp)">🔴 검색으로 채운 값 ${v.fills.length}개 · 발행 전 꼭 확인</div><ol>`+
+      v.fills.map(f=>`<li>“${esc(f.find||'')}” → <b style="color:var(--stamp)">${esc(f.value||'')}</b>${f.note?` <span class="vb-why">(${esc(f.note)})</span>`:''} ${f.source?`· <a href="${esc(f.source)}" target="_blank" rel="noopener">출처 열기</a>`:'· <span class="vb-why">출처 없음</span>'}</li>`).join('')+`</ol>`);
+  }
+  if(v.checks&&v.checks.length){
+    parts.push(`<div class="vb-title">🟡 직접 확인 권장 ${v.checks.length}개</div><ol>`+
+      v.checks.map(c=>`<li>“${esc(c.quote||'')}” <span class="vb-why">— ${esc(c.why||'확인 필요')}</span></li>`).join('')+`</ol>`);
+  }
+  if(v.sources&&v.sources.length){
+    parts.push(`<div class="vb-title">📎 참고한 출처</div><ul class="vb-src">`+
+      v.sources.slice(0,8).map(s=>`<li><a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title||s.uri)}</a></li>`).join('')+`</ul>`);
+  }
+  if(!parts.length) return '<div class="verify-box ok">🔎 <b>검수 완료</b> — 보정하거나 확인할 부분을 못 찾았어요.</div>';
+  const warn = v.noSearch ? '<p class="vb-note">⚠ 지금 연결된 AI는 실시간 검색을 못 해서 채운 값이 최신이 아닐 수 있어요. <b>Gemini</b>로 연결하면 출처와 함께 검색해요.</p>' : '';
+  return '<div class="verify-box">'+parts.join('')+warn+'<p class="vb-note">🔴 빨강=검색으로 채운 값(확인 후 발행) · 🟡 노랑=직접 확인 권장. 맞으면 그대로 복사하세요.</p></div>';
+}
+function renderArticle(text){
+  currentPost.text=text;
+  const v=verifyCache[currentPost.id];
+  const body = v ? renderChecked(text,v) : mdToHtml(text);
+  const box = v ? renderVerifyBox(v) : '';
+  const src = (!v && postSrc[currentPost.id] && postSrc[currentPost.id].length)
+    ? `<div class="verify-box"><div class="vb-title">📎 이 글을 쓸 때 참고한 출처</div><ul class="vb-src">`+
+      postSrc[currentPost.id].slice(0,8).map(s=>`<li><a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title||s.uri)}</a></li>`).join('')+
+      `</ul><p class="vb-note">🔎 검수·최신값 채우기를 누르면 가격·시간 등을 다시 확인해 빨간색으로 채워줘요.</p></div>` : '';
+  postBody.innerHTML=`<div class="article">${body}</div>${box}${src}
+    <div class="post-actions">
+      <button class="btn" id="pa-copy">📋 서식 복사</button>
+      <button class="btn ghost" id="pa-copytxt">텍스트만</button>
+      <button class="btn ghost" id="pa-verify">🔎 검수·최신값 채우기</button>
+      <button class="btn ghost" id="pa-regen">↻ 다시 쓰기</button>
+    </div>
+    <p class="vb-note" style="margin:8px 2px 0">📋 <b>서식 복사</b>: 네이버 글쓰기에 붙이면 제목·굵게·표가 그대로 들어가요. 안 되면 <b>텍스트만</b>으로 붙여넣으세요.</p>`;
+  document.getElementById('pa-copy').onclick=()=>{const {html,plain}=articleForCopy(text);copyRich(html,plain).then(ok=>toast(ok?'서식 그대로 복사했어요! 네이버에 붙여넣기 하세요':'복사 실패 — 텍스트만으로 시도해보세요'));};
+  document.getElementById('pa-copytxt').onclick=()=>{const {plain}=articleForCopy(text);copyText(plain).then(()=>toast('텍스트만 복사했어요'));};
+  document.getElementById('pa-regen').onclick=()=>regenPost();
+  document.getElementById('pa-verify').onclick=()=>verifyAndFill();
+}
+async function verifyAndFill(){
+  if(!canAuto()){toast('검수는 ⚙에서 제미나이/GPT 연결이 필요해요');return;}
+  const btn=document.getElementById('pa-verify');
+  if(btn){btn.disabled=true;btn.textContent='🔎 검색·검수 중…';}
+  try{
+    const r=await callAIGrounded(buildVerifyPrompt(currentPost.topic,currentPost.text));
+    const parsed=parseFill(r.text);
+    verifyCache[currentPost.id]={fills:parsed.fills,checks:parsed.checks,sources:r.sources||[],noSearch:!!r.noSearch};
+    renderArticle(currentPost.text);
+    const nf=parsed.fills.length, nc=parsed.checks.length;
+    toast((nf?`🔴 ${nf}곳 채움`:'')+(nf&&nc?' · ':'')+(nc?`🟡 ${nc}곳 확인`:'')||'검수 완료 · 특이사항 없음');
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent='🔎 검수·최신값 채우기';}
+    toast('검수 실패: '+(e.message||'연결 오류'));
+  }
+}
+function renderLoadingPost(){
+  postBody.innerHTML=`<div class="loader"><div class="spin"></div><div class="loadmsg" id="loadmsg">${loadMsgs[0]}</div></div>`;
+  let i=0;const el=()=>document.getElementById('loadmsg');
+  postBody._t=setInterval(()=>{i=(i+1)%loadMsgs.length;if(el())el().textContent=loadMsgs[i];},1500);
+}
+function renderNeedAI(msg){
+  postBody.innerHTML=`<div class="need-ai">
+    <div class="big">✨ 완성글을 자동으로 만들려면 AI를 연결해주세요</div>
+    <p>${msg||'가장 쉬운 건 <b>제미나이(무료)</b>예요. 키만 넣으면 버튼 한 번에 글이 완성돼요.'}</p>
+    <div class="fb-actions" style="justify-content:center">
+      <button class="btn stamp" id="na-connect">⚙ AI 연결하기</button>
+      <button class="btn ghost" id="na-prompt">프롬프트만 볼게요</button>
+    </div></div>`;
+  document.getElementById('na-connect').onclick=()=>{pendingPostId=currentPost.id;openAIModal();};
+  document.getElementById('na-prompt').onclick=()=>setTab('prompt');
+}
+function renderManualPaste(){
+  const t=currentPost.topic;
+  postBody.innerHTML=`<div>
+    <p class="fb-lead">젠스파크는 자동연결이 안 돼요. ① <b>프롬프트</b> 탭에서 복사 → ② 젠스파크에 붙여넣어 글 생성 → ③ 결과를 아래에 붙여넣고 <b>저장</b>하면 완성글로 보관돼요.</p>
+    <textarea class="paste-area" id="pasteArea" placeholder="젠스파크가 써준 글을 여기에 붙여넣으세요"></textarea>
+    <div class="post-actions">
+      <button class="btn" id="mp-copyPrompt">📋 프롬프트 복사</button>
+      <button class="btn stamp" id="mp-save">완성글로 저장</button>
+    </div></div>`;
+  document.getElementById('mp-copyPrompt').onclick=()=>copyText(buildPostPrompt(t)).then(()=>toast('프롬프트를 복사했어요'));
+  document.getElementById('mp-save').onclick=async()=>{
+    const v=document.getElementById('pasteArea').value.trim();
+    if(!v){toast('먼저 글을 붙여넣어 주세요');return;}
+    await sset('post:'+currentPost.id,v);postCache[currentPost.id]=v;renderArticle(v);toast('완성글로 저장했어요');
+  };
+}
+async function renderPostTab(){
+  const t=currentPost.topic;
+  if(currentPost.text){renderArticle(currentPost.text);return;}
+  const c=await cachedPost(currentPost.id);
+  if(c){renderArticle(c);return;}
+  if(aiConfig.provider==='genspark'){renderManualPaste();return;}
+  if(aiConfig.provider==='claude_builtin'&&!isInClaude()){renderNeedAI("지금은 <b>claude.ai 밖</b>이라 'Claude 앱 내장'은 작동하지 않아요. ⚙에서 <b>제미나이(무료)</b>나 GPT 키를 넣어주세요.");return;}
+  if(!canAuto()){renderNeedAI();return;}
+  renderLoadingPost();
+  try{
+    const r=await callAIGrounded(buildPostPrompt(t));
+    const text=r.text;
+    await sset('post:'+currentPost.id,text);postCache[currentPost.id]=text;
+    if(r.sources&&r.sources.length){postSrc[currentPost.id]=r.sources;}
+    renderArticle(text);
+  }catch(e){
+    stopLoading();
+    renderNeedAI(`자동 작성 실패: ${esc(e.message||'연결 오류')}.<br>⚙에서 <b>제미나이(무료)</b> 키를 넣으면 대부분 해결돼요. 또는 <b>프롬프트</b> 탭에서 복사해 쓰세요.`);
+  }
+}
+function regenPost(){currentPost.text='';delete postCache[currentPost.id];delete verifyCache[currentPost.id];delete postSrc[currentPost.id];sdel('post:'+currentPost.id);setTab('post');}
+postTabsEl.addEventListener('click',e=>{const b=e.target.closest('.wtab');if(b)setTab(b.dataset.tab);});
+document.querySelector('[data-close-post]').onclick=closePostModal;
+postOverlay.addEventListener('click',e=>{if(e.target===postOverlay)closePostModal();});
+
+/* drag */
+(function(){
+  const bar=document.getElementById('postBar'),win=document.getElementById('postWin');let d=null;
+  bar.addEventListener('mousedown',e=>{if(window.innerWidth<640)return;const r=win.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};win.style.position='fixed';win.style.margin='0';win.style.left=r.left+'px';win.style.top=r.top+'px';document.body.style.userSelect='none';});
+  window.addEventListener('mousemove',e=>{if(!d)return;win.style.left=Math.max(4,e.clientX-d.dx)+'px';win.style.top=Math.max(4,e.clientY-d.dy)+'px';});
+  window.addEventListener('mouseup',()=>{if(d){d=null;document.body.style.userSelect='';}});
+})();
+
+/* =============== 지역 추가 모달 =============== */
+const addOverlay=document.getElementById('addOverlay');
+let subTopics=[];
+function renderSubChips(){const el=document.getElementById('subChips');if(!el)return;el.innerHTML=subTopics.map((s,i)=>`<span class="subchip">${esc(s)}<button type="button" data-subdel="${i}" aria-label="삭제">×</button></span>`).join('');}
+function addSub(){const inp=document.getElementById('subInput');const v=(inp.value||'').trim();if(!v)return;if(!subTopics.includes(v))subTopics.push(v);inp.value='';renderSubChips();inp.focus();}
+function openAddModal(){addOverlay.classList.remove('hidden');document.getElementById('addStatus').innerHTML='';document.getElementById('addName').value='';subTopics=[];renderSubChips();const si=document.getElementById('subInput');if(si)si.value='';document.addEventListener('keydown',escClose);setTimeout(()=>document.getElementById('addName').focus(),50);}
+function closeAddModal(){addOverlay.classList.add('hidden');}
+document.querySelector('[data-close-add]').onclick=closeAddModal;
+addOverlay.addEventListener('click',e=>{if(e.target===addOverlay)closeAddModal();});
+document.getElementById('subAdd').onclick=addSub;
+document.getElementById('subInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSub();}});
+document.getElementById('subChips').addEventListener('click',e=>{const b=e.target.closest('[data-subdel]');if(b){subTopics.splice(+b.dataset.subdel,1);renderSubChips();}});
+document.getElementById('addGenBtn').onclick=async function(){
+  const name=document.getElementById('addName').value.trim();
+  const n=parseInt(document.getElementById('addCount').value,10)||8;
+  const status=document.getElementById('addStatus');
+  if(!name){status.innerHTML='<span style="color:var(--convert-fg);font-size:13px">이름을 입력해주세요.</span>';return;}
+  if(!canAuto()){
+    const why = (aiConfig.provider==='genspark') ? '젠스파크는 자동 주제 생성을 지원하지 않아요.'
+      : (aiConfig.provider==='claude_builtin') ? '지금은 claude.ai 밖이라 내장 AI가 안 돼요.'
+      : 'AI 키가 없어요.';
+    status.innerHTML='<span style="color:var(--convert-fg);font-size:13px">'+why+' 지역·주제 자동 추가는 <b>⚙ AI 연결</b>에서 <b>제미나이(무료)</b>나 GPT를 연결해야 돼요.</span>';
+    return;
+  }
+  this.disabled=true;
+  status.innerHTML=`<div class="loader" style="padding:16px 0"><div class="spin"></div><div class="loadmsg">"${esc(name)}" 주제 ${n}개 만드는 중…</div></div>`;
+  try{
+    const {group,topics:arr}=parseAddResult(await callAI(buildTopicsPrompt(name,n,subTopics)));
+    const key='c'+Date.now();
+    customRegions.push({key,label:name,custom:true,group});
+    const topics=arr.map((o,i)=>({id:key+'_'+i,region:key,title:String(o.title||'제목 없음'),keyword:String(o.keyword||name),type:normType(o.type),money:String(o.money||''),subs:Array.isArray(o.subs)?o.subs.map(String):[]}));
+    customTopics.push(...topics);
+    await sset('trip_custom_regions',JSON.stringify(customRegions));
+    await sset('trip_custom_topics',JSON.stringify(customTopics));
+    refreshCounts();
+    const gl = group.kind==='product'?`🛍️ 쇼핑·제품 › ${esc(group.category)}`:group.kind==='place'?`🧳 여행·지역 › ${esc(group.continent)} › ${esc(group.country)}`:'기타';
+    status.innerHTML=`<span style="color:var(--review-fg);font-size:14px;font-weight:700">✔ "${esc(name)}" 카테고리에 ${topics.length}개 주제를 추가했어요!</span><br><span class="hint">분류: ${gl}</span>`;
+    setTimeout(()=>{closeAddModal();selectRegion(key);toast(name+' 카테고리를 추가했어요');},900);
+  }catch(e){
+    status.innerHTML=`<span style="color:var(--convert-fg);font-size:13px">생성 실패: ${esc(e.message||'')}.<br>📱 폰 앱에선 내장 AI가 막힐 수 있어요. <b>⚙ AI 연결</b>에서 제미나이(무료) 키를 넣거나, PC 웹 claude.ai에서 시도해보세요.</span>`;
+  }finally{this.disabled=false;}
+};
+
+/* =============== AI 연결 설정 =============== */
+const aiOverlay=document.getElementById('aiOverlay');
+const KEY_HINTS={
+  openai:'platform.openai.com → API keys 에서 발급 (유료, 사용량 과금)',
+  gemini:'aistudio.google.com → Get API key (무료 할당량 제공) · 가장 추천',
+  anthropic:'console.anthropic.com → API keys 에서 발급 (유료)',
+  claude_builtin:'별도 키가 필요 없어요. 단, claude.ai(이 앱) 안에서만 작동해요.',
+  genspark:'젠스파크는 자동연결 API가 없어요.'
+};
+function updateAIFields(){
+  const p=document.getElementById('aiProvider').value;
+  document.getElementById('keyField').style.display=(p==='claude_builtin'||p==='genspark')?'none':'flex';
+  document.getElementById('keyHint').textContent=KEY_HINTS[p]||'';
+  document.getElementById('aiModel').style.display=(p==='genspark')?'none':'block';
+  document.getElementById('aiModel').placeholder='기본값: '+(DEFAULT_MODEL[p]||'자동');
+  let env='';
+  if(p==='claude_builtin'&&!isInClaude()) env='⚠ 지금은 claude.ai 밖이라 이 옵션은 작동하지 않아요. 위에서 Gemini를 골라 키를 넣어주세요.';
+  else if(p==='genspark') env='ℹ 완성글 탭에서 "프롬프트 복사 → 젠스파크에 붙여넣기 → 결과 붙여넣어 저장" 방식으로 써요. 지역·주제 자동 추가는 안 돼요.';
+  const el=document.getElementById('envHint'); el.textContent=env; el.style.color=(p==='genspark')?'var(--info-fg)':'var(--convert-fg)';
+}
+function openAIModal(){
+  document.getElementById('aiProvider').value=aiConfig.provider;
+  document.getElementById('aiKey').value=aiConfig.key||'';
+  document.getElementById('aiModel').value=aiConfig.model||'';
+  document.getElementById('aiStatus').innerHTML='';
+  const si=document.getElementById('styleInput'); if(si)si.value=styleProfile||'';
+  updateStyleState();
+  updateAIFields();
+  aiOverlay.classList.remove('hidden');document.addEventListener('keydown',escClose);
+}
+function updateStyleState(){const el=document.getElementById('styleState');if(el)el.textContent=styleProfile?('✔ 말투 저장됨 ('+styleProfile.trim().length+'자)'):'아직 없음 — 기본 말투로 써요';}
+function closeAIModal(){aiOverlay.classList.add('hidden');}
+function updateAIButtonLabel(){
+  const b=document.querySelector('[data-action="settings"]');if(!b)return;
+  const names={claude_builtin:'Claude 내장',openai:'OpenAI',gemini:'Gemini',anthropic:'Claude API',genspark:'Genspark'};
+  b.textContent='⚙ AI: '+(names[aiConfig.provider]||'설정');
+}
+document.querySelector('[data-close-ai]').onclick=closeAIModal;
+aiOverlay.addEventListener('click',e=>{if(e.target===aiOverlay)closeAIModal();});
+document.getElementById('aiProvider').addEventListener('change',updateAIFields);
+document.getElementById('aiSaveBtn').onclick=async function(){
+  aiConfig={
+    provider:document.getElementById('aiProvider').value,
+    key:document.getElementById('aiKey').value.trim(),
+    model:document.getElementById('aiModel').value.trim()
+  };
+  await sset('ai_config',JSON.stringify(aiConfig));
+  updateAIButtonLabel();
+  const pid=pendingPostId; pendingPostId=null;
+  const okMsg = (aiConfig.provider==='genspark')
+    ? '✔ 저장했어요. 완성글 탭에서 붙여넣기 방식으로 써요.'
+    : (aiConfig.provider==='claude_builtin'&&!isInClaude())
+      ? '✔ 저장했어요. 단, claude.ai 밖에선 이 옵션이 안 돼요 — Gemini 권장.'
+      : '✔ 저장했어요. 이제 [완성 글 보기]가 자동으로 작성돼요.';
+  document.getElementById('aiStatus').innerHTML='<span style="color:var(--review-fg);font-weight:700;font-size:14px">'+okMsg+'</span>';
+  setTimeout(()=>{closeAIModal(); if(pid){openPost(pid);}},800);
+};
+
+/* 데이터 백업 (계정과 무관하게 이동) */
+async function exportBackup(){
+  const posts={};
+  for(const t of allTopics()){ const v=await sget('post:'+t.id); if(v) posts[t.id]=v; }
+  const data={version:1,exportedAt:new Date().toISOString(),customRegions,customTopics,moves,styleProfile,posts};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='똑꼼이블로그_백업.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('백업 파일을 내려받았어요');
+}
+async function importBackup(file){
+  try{
+    const data=JSON.parse(await file.text());
+    if(Array.isArray(data.customRegions)){const have=new Set(customRegions.map(r=>r.key));data.customRegions.forEach(r=>{if(r&&r.key&&!have.has(r.key))customRegions.push(r);});}
+    if(Array.isArray(data.customTopics)){const have=new Set(customTopics.map(t=>t.id));data.customTopics.forEach(t=>{if(t&&t.id&&!have.has(t.id))customTopics.push(t);});}
+    if(data.moves&&typeof data.moves==='object'){Object.assign(moves,data.moves);await sset('trip_topic_moves',JSON.stringify(moves));}
+    if(typeof data.styleProfile==='string'&&data.styleProfile){styleProfile=data.styleProfile;await sset('trip_style',styleProfile);}
+    await sset('trip_custom_regions',JSON.stringify(customRegions));
+    await sset('trip_custom_topics',JSON.stringify(customTopics));
+    if(data.posts&&typeof data.posts==='object'){for(const id in data.posts){await sset('post:'+id,data.posts[id]);postCache[id]=data.posts[id];}}
+    refreshCounts();renderTabs();renderCards();
+    document.getElementById('aiStatus').innerHTML='<span style="color:var(--review-fg);font-weight:700;font-size:14px">✔ 백업을 불러왔어요.</span>';
+    toast('백업을 복원했어요');
+  }catch(e){document.getElementById('aiStatus').innerHTML='<span style="color:var(--convert-fg);font-size:13px">가져오기 실패: '+esc(e.message||'')+'</span>';}
+}
+document.getElementById('exportBtn').onclick=exportBackup;
+document.getElementById('styleSave').onclick=async function(){
+  styleProfile=(document.getElementById('styleInput').value||'').trim();
+  await sset('trip_style',styleProfile);
+  updateStyleState();
+  toast(styleProfile?'말투를 저장했어요! 이제 이 말투로 써요':'말투를 비웠어요');
+};
+document.getElementById('styleClear').onclick=async function(){
+  styleProfile=''; document.getElementById('styleInput').value=''; await sset('trip_style','');
+  updateStyleState(); toast('말투 샘플을 지웠어요');
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value='';});
+
+/* =============== 이벤트 위임 =============== */
+document.getElementById('tree').addEventListener('click',e=>{
+  const n=e.target.closest('.node');if(!n)return;
+  if(n.dataset.action==='add'){openAddModal();return;}
+  if(n.dataset.action==='settings'){openAIModal();return;}
+  if(n.dataset.view==='prompts'||n.dataset.view==='money'){setView(n.dataset.view);renderTree();closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return;}
+  const s=n.dataset.sel; if(!s) return;
+  let ns={type:'all'};
+  if(s==='places'||s==='products'||s==='etc'||s==='all') ns={type:s};
+  else if(s==='continent') ns={type:'continent',continent:n.dataset.continent};
+  else if(s==='country') ns={type:'country',continent:n.dataset.continent,country:n.dataset.country};
+  else if(s==='city') ns={type:'city',continent:n.dataset.continent,country:n.dataset.country,city:n.dataset.city};
+  else if(s==='productcat') ns={type:'productcat',category:n.dataset.category};
+  else if(s==='region') ns={type:'region',key:n.dataset.region};
+  const nodeId=n.dataset.node;
+  if(nodeId){
+    if(state.open.has(nodeId)&&sameSel(state.sel,ns)) state.open.delete(nodeId);
+    else state.open.add(nodeId);
+  }
+  state.sel=ns;state.view='explorer';setView('explorer');
+  renderTree();renderCards();
+  if(s==='region') closeDrawer();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+const _mt=document.getElementById('mtoggle');
+if(_mt) _mt.onclick=function(){const sn=document.getElementById('sideNav');const o=sn.classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');};
+document.getElementById('searchInput').addEventListener('input',e=>{state.q=e.target.value;renderCards();});
+document.getElementById('typeFilters').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  const on=c.dataset.on==='true';c.dataset.on=(!on).toString();
+  if(on)state.types.delete(c.dataset.type);else state.types.add(c.dataset.type);
+  renderCards();
+});
+document.body.addEventListener('click',e=>{
+  const post=e.target.closest('[data-post]');if(post){openPost(post.dataset.post,false);return;}
+  const mv=e.target.closest('[data-move]');if(mv){openMoveModal(mv.dataset.move);return;}
+  const ct=e.target.closest('[data-copy-topic]');if(ct){const t=topicById(ct.dataset.copyTopic);if(t)copyText(buildPostPrompt(t)).then(()=>toast('프롬프트를 복사했어요'));return;}
+  const cp=e.target.closest('[data-copy-prompt]');if(cp){copyText(PROMPTS[+cp.dataset.copyPrompt].body).then(()=>toast('프롬프트를 복사했어요'));return;}
+  const dr=e.target.closest('[data-del-region]');if(dr){deleteRegion(dr.dataset.delRegion);return;}
+});
+/* 드래그로 카테고리 이동 (데스크톱) */
+let dragId=null;
+grid.addEventListener('dragstart',e=>{const c=e.target.closest('.kcard');if(!c)return;dragId=c.dataset.topic;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId);}catch(_){}});
+grid.addEventListener('dragend',e=>{const c=e.target.closest('.kcard');if(c)c.classList.remove('dragging');dragId=null;});
+(function(){const treeEl=document.getElementById('tree');
+  treeEl.addEventListener('dragover',e=>{const n=e.target.closest('.node[data-region]');if(!n)return;e.preventDefault();e.dataTransfer.dropEffect='move';n.classList.add('drop-hot');});
+  treeEl.addEventListener('dragleave',e=>{const n=e.target.closest('.node[data-region]');if(n)n.classList.remove('drop-hot');});
+  treeEl.addEventListener('drop',e=>{const n=e.target.closest('.node[data-region]');if(!n)return;e.preventDefault();n.classList.remove('drop-hot');const id=dragId||(e.dataTransfer&&e.dataTransfer.getData('text/plain'));if(id)moveTopic(id,n.dataset.region);});
+})();
+/* 이동 모달 (모바일·전체 공통) */
+function openMoveModal(id){
+  const t=topicById(id); if(!t) return;
+  const cur=regionOf(t), regs=allRegions();
+  const places=regs.filter(r=>groupOf(r.key).kind==='place');
+  const products=regs.filter(r=>groupOf(r.key).kind==='product');
+  const etc=regs.filter(r=>{const k=groupOf(r.key).kind;return k!=='place'&&k!=='product';});
+  const opt=r=>`<option value="${esc(r.key)}" ${r.key===cur?'selected':''}>${esc(r.label)}</option>`;
+  const grp=(l,arr)=>arr.length?`<optgroup label="${l}">${arr.map(opt).join('')}</optgroup>`:'';
+  const ov=document.createElement('div'); ov.className='overlay'; ov.id='moveOverlay';
+  ov.innerHTML=`<div class="win" style="width:min(420px,94vw)" role="dialog" aria-modal="true">
+    <div class="win-bar" style="cursor:default"><span class="win-lights"><i></i><i></i><i></i></span><span class="win-title">📁 카테고리 이동</span><button class="win-close" id="moveClose" aria-label="닫기">✕</button></div>
+    <div class="win-body">
+      <p class="fb-lead" style="margin-bottom:12px">“${esc(t.title)}”<br>이 주제를 어느 카테고리로 옮길까요?</p>
+      <select id="moveSel" style="width:100%;padding:11px;border:1px solid var(--line-strong);border-radius:9px;font-family:var(--sans);font-size:14px;background:var(--paper);color:var(--ink)">${grp('🧳 여행·지역',places)}${grp('🛍️ 쇼핑·제품',products)}${grp('기타',etc)}</select>
+      <button class="btn stamp" id="moveGo" style="width:100%;justify-content:center;margin-top:14px">이동하기</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.addEventListener('click',ev=>{if(ev.target===ov)close();});
+  ov.querySelector('#moveClose').onclick=close;
+  ov.querySelector('#moveGo').onclick=()=>{const k=ov.querySelector('#moveSel').value;close();moveTopic(id,k);};
+}
+async function deleteRegion(key){
+  const r=customRegions.find(x=>x.key===key);if(!r)return;
+  if(!confirm(`"${r.label}" 카테고리와 그 안의 주제를 삭제할까요?`))return;
+  customTopics.filter(t=>t.region===key).forEach(t=>sdel('post:'+t.id));
+  customRegions=customRegions.filter(x=>x.key!==key);
+  customTopics=customTopics.filter(t=>t.region!==key);
+  Object.keys(moves).forEach(id=>{ if(moves[id]===key) delete moves[id]; }); // 이 카테고리로 옮겨둔 주제는 원위치로
+  await sset('trip_custom_regions',JSON.stringify(customRegions));
+  await sset('trip_custom_topics',JSON.stringify(customTopics));
+  await sset('trip_topic_moves',JSON.stringify(moves));
+  refreshCounts();selectRegion('all');toast('카테고리를 삭제했어요');
+}
+
+/* =============== 초기화 =============== */
+(async function init(){
+  renderPrompts();
+  try{
+    const a=await sget('ai_config'); if(a)aiConfig=Object.assign(aiConfig,JSON.parse(a));
+    const cr=await sget('trip_custom_regions'); if(cr)customRegions=JSON.parse(cr);
+    const ctp=await sget('trip_custom_topics'); if(ctp)customTopics=JSON.parse(ctp);
+    const mv=await sget('trip_topic_moves'); if(mv)moves=JSON.parse(mv);
+    const sp=await sget('trip_style'); if(sp)styleProfile=sp;
+  }catch(e){}
+  refreshCounts();renderTabs();renderCards();
+})();
+</script>
+</body>
+</html>
